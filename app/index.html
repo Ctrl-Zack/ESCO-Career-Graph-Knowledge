@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>ESCO Career Knowledge Graph Explorer — Skill Gap</title>
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --surface-muted: #f4f4f5;
+      --border: #e4e4e7;
+      --ink: #111827;
+      --muted: #52525b;
+      --accent: #2563eb;
+      --essential: #059669;
+      --essential-soft: #ecfdf5;
+      --missing: #b45309;
+      --missing-soft: #fffbeb;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .shell { max-width: 1120px; margin: 0 auto; padding: 28px 20px 56px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: flex-end; gap: 16px; margin-bottom: 24px;
+      padding-bottom: 18px; border-bottom: 1px solid var(--border);
+    }
+    h1 { margin: 0 0 4px; font-size: 1.45rem; font-weight: 650; letter-spacing: -0.02em; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px 20px; margin-bottom: 16px;
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+    .field { display: flex; flex-direction: column; gap: 6px; flex: 1 1 240px; }
+    label { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+    input {
+      font: inherit; font-size: 0.9rem; padding: 9px 11px;
+      border: 1px solid var(--border); border-radius: 8px;
+      background: var(--surface); color: var(--ink); outline: none;
+    }
+    .btn-primary {
+      font: inherit; font-size: 0.88rem; font-weight: 600;
+      padding: 9px 16px; border-radius: 8px; border: 0;
+      background: var(--accent); color: #ffffff; cursor: pointer;
+    }
+    .metrics-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 12px; margin-bottom: 16px;
+    }
+    .metric-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px 16px;
+    }
+    .metric-label { font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+    .metric-value { font-size: 1.35rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 0.75rem; font-weight: 600;
+    }
+    .badge-essential { background: var(--essential-soft); color: var(--essential); }
+    .badge-optional { background: var(--surface-muted); color: var(--muted); }
+    .badge-missing { background: var(--missing-soft); color: var(--missing); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.87rem; font-variant-numeric: tabular-nums; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+    .empty-note { color: var(--muted); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div>
+        <h1>ESCO Career Knowledge Graph Explorer</h1>
+        <p class="subtitle">Skill Gap Analysis &amp; Related Skill Suggestions (ISCO 25xx and 35xx)</p>
+      </div>
+    </header>
+
+    <section id="tab-gap" class="panel active" role="tabpanel">
+      <div class="card">
+        <div class="controls">
+          <div class="field">
+            <label for="gap-occ-input">Target ICT occupation</label>
+            <input id="gap-occ-input" value="software developer" />
+          </div>
+          <div class="field">
+            <label for="gap-skills-input">Current skills (comma-separated)</label>
+            <input id="gap-skills-input" value="computer programming, SQL, Python (computer programming), ICT debugging tools, use software design patterns" />
+          </div>
+          <button class="btn-primary" id="gap-btn">Analyze gap</button>
+        </div>
+      </div>
+      <div id="gap-output"></div>
+    </section>
+  </div>
+
+  <script>
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function parseSkills(raw) {
+      return raw.split(",").map((s) => s.trim()).filter(Boolean);
+    }
+
+    async function apiPost(url, payload) {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Request failed");
+      return data;
+    }
+
+    async function runGap() {
+      const occupation = document.getElementById("gap-occ-input").value.trim();
+      const skills = parseSkills(document.getElementById("gap-skills-input").value);
+      const out = document.getElementById("gap-output");
+      try {
+        const data = await apiPost("/api/gap", { occupation, skills });
+        const s = data.summary;
+        out.innerHTML = `
+          <div class="metrics-grid">
+            <div class="metric-box"><div class="metric-label">Target Occupation</div><div class="metric-value" style="font-size:1rem">${escapeHtml(s.targetOccupation)}</div></div>
+            <div class="metric-box"><div class="metric-label">Owned / Required</div><div class="metric-value">${s.ownedCount} / ${s.totalRequired}</div></div>
+            <div class="metric-box"><div class="metric-label">Missing Essential</div><div class="metric-value">${s.missingEssential}</div></div>
+            <div class="metric-box"><div class="metric-label">Skill Coverage</div><div class="metric-value">${s.skillCoveragePct}%</div></div>
+            <div class="metric-box"><div class="metric-label">Weighted Coverage</div><div class="metric-value">${s.weightedCoveragePct}%</div></div>
+          </div>
+          <div class="card">
+            <div class="metric-label">Prioritized Skill Gap List (Showing first 30 items)</div>
+            <table>
+              <thead><tr><th>Skill</th><th>Requirement</th><th>Status</th><th>Related Skills</th></tr></thead>
+              <tbody>
+                ${data.items.slice(0, 30).map((r) => `
+                  <tr>
+                    <td>${escapeHtml(r.skill)}</td>
+                    <td><span class="badge ${r.requirement === 'essential' ? 'badge-essential' : 'badge-optional'}">${escapeHtml(r.requirement)}</span></td>
+                    <td><span class="badge ${r.status === 'OWNED' ? 'badge-essential' : 'badge-missing'}">${escapeHtml(r.status)}</span></td>
+                    <td>${r.relatedSkills.map(escapeHtml).join(", ") || "-"}</td>
+                  </tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } catch (err) {
+        out.innerHTML = `<div class="card empty-note">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    document.getElementById("gap-btn").addEventListener("click", runGap);
+    runGap();
+  </script>
+</body>
+</html>
