@@ -1,0 +1,21 @@
+services:
+  neo4j:
+    image: neo4j:5
+    container_name: neo4j_fp_esco
+    ports:
+      - "7474:7474" # Neo4j Browser Web UI
+      - "7687:7687" # Bolt protocol
+    environment:
+      - NEO4J_AUTH=neo4j/password123
+      - NEO4J_PLUGINS=["graph-data-science"]
+      - NEO4J_dbms_security_procedures_unrestricted=gds.*
+      - NEO4J_dbms_security_procedures_allowlist=gds.*
+      - NEO4J_server_directories_import=/esco_import
+    volumes:
+      - neo4j_fp_data:/data
+      - neo4j_fp_logs:/logs
+      - ./data:/esco_import:ro
+
+volumes:
+  neo4j_fp_data:
+  neo4j_fp_logs:

@@ -1,0 +1,20 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Raw archives & temporary exports
+*.zip
+*.tar.gz
+tmp/
+
+# Neo4j local runtime artifacts (if created outside Docker volumes)
+neo4j_data/
+neo4j_logs/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.directory
+.vscode/
