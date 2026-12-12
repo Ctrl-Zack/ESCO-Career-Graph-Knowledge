@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>ESCO Career Knowledge Graph Explorer — Recommendation</title>
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --surface-muted: #f4f4f5;
+      --border: #e4e4e7;
+      --ink: #111827;
+      --muted: #52525b;
+      --accent: #2563eb;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .shell { max-width: 1120px; margin: 0 auto; padding: 28px 20px 56px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: flex-end; gap: 16px; margin-bottom: 24px;
+      padding-bottom: 18px; border-bottom: 1px solid var(--border);
+    }
+    h1 { margin: 0 0 4px; font-size: 1.45rem; font-weight: 650; letter-spacing: -0.02em; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px 20px; margin-bottom: 16px;
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+    .field { display: flex; flex-direction: column; gap: 6px; flex: 1 1 240px; }
+    label { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+    input {
+      font: inherit; font-size: 0.9rem; padding: 9px 11px;
+      border: 1px solid var(--border); border-radius: 8px;
+      background: var(--surface); color: var(--ink); outline: none;
+    }
+    .btn-primary {
+      font: inherit; font-size: 0.88rem; font-weight: 600;
+      padding: 9px 16px; border-radius: 8px; border: 0;
+      background: var(--accent); color: #ffffff; cursor: pointer;
+    }
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .chip-btn {
+      font: inherit; font-size: 0.8rem; padding: 5px 10px;
+      border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--ink); cursor: pointer;
+    }
+    .metric-label { font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.87rem; font-variant-numeric: tabular-nums; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+    th { font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+    .empty-note { color: var(--muted); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div>
+        <h1>ESCO Career Knowledge Graph Explorer</h1>
+        <p class="subtitle">Weighted Career Recommendation module (ISCO 25xx and 35xx)</p>
+      </div>
+    </header>
+
+    <section id="tab-recommend" class="panel active" role="tabpanel">
+      <div class="card">
+        <div class="controls">
+          <div class="field">
+            <label for="rec-skills-input">User skills (comma-separated exact ESCO labels)</label>
+            <input id="rec-skills-input" value="computer programming, SQL, Python (computer programming), ICT debugging tools, use software design patterns" />
+          </div>
+          <button class="btn-primary" id="rec-btn">Rank careers</button>
+        </div>
+        <div class="presets">
+          <button class="chip-btn" data-preset="se">Preset: Software Engineering</button>
+          <button class="chip-btn" data-preset="web">Preset: Web Development</button>
+          <button class="chip-btn" data-preset="data">Preset: Data Science</button>
+          <button class="chip-btn" data-preset="cyber">Preset: Cyber Security</button>
+        </div>
+      </div>
+      <div id="rec-output"></div>
+    </section>
+  </div>
+
+  <script>
+    const PRESETS = {
+      se: "computer programming, use software design patterns, ICT debugging tools, analyse software specifications, integrated development environment software, web services",
+      web: "JavaScript, CSS, use markup languages, AJAX, PHP, web programming",
+      data: "Python (computer programming), SQL, query languages, data engineering, create data models, machine learning",
+      cyber: "cyber security, ICT network security risks, implement a firewall, computer forensics, ICT encryption, information security strategy"
+    };
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function parseSkills(raw) {
+      return raw.split(",").map((s) => s.trim()).filter(Boolean);
+    }
+
+    async function apiPost(url, payload) {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Request failed");
+      return data;
+    }
+
+    document.querySelectorAll("[data-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const val = PRESETS[btn.dataset.preset];
+        document.getElementById("rec-skills-input").value = val;
+        runRecommend();
+      });
+    });
+
+    async function runRecommend() {
+      const skills = parseSkills(document.getElementById("rec-skills-input").value);
+      const out = document.getElementById("rec-output");
+      try {
+        const data = await apiPost("/api/recommend", { skills });
+        out.innerHTML = `
+          <div class="card">
+            <div class="metric-label">Top ICT Career Matches (${data.inputCount} input skills)</div>
+            <table>
+              <thead><tr><th>Occupation</th><th>ISCO</th><th>Matched</th><th>Essential</th><th>Score</th><th>Weighted Cov.</th><th>Skill Cov.</th></tr></thead>
+              <tbody>
+                ${data.recommendations.map((r) => `
+                  <tr>
+                    <td>${escapeHtml(r.occupation)}</td>
+                    <td>${escapeHtml(r.iscoCode)}</td>
+                    <td>${r.matchedCount}</td>
+                    <td>${r.essentialMatched}</td>
+                    <td>${r.weightedScore.toFixed(1)}</td>
+                    <td>${r.weightedCoveragePct}%</td>
+                    <td>${r.skillCoveragePct}%</td>
+                  </tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } catch (err) {
+        out.innerHTML = `<div class="card empty-note">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    document.getElementById("rec-btn").addEventListener("click", runRecommend);
+    runRecommend();
+  </script>
+</body>
+</html>
