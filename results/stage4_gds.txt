@@ -1,0 +1,140 @@
+=== Running 05_gds_analysis.cypher on neo4j_fp_esco ===
+dropped1
+"ictBipartiteDir"
+dropped3
+"ictOccMonopartite"
+graphName, nodeCount, relationshipCount
+"ictBipartiteDir", 1255, 5959
+graphName, nodeCount, relationshipCount
+"ictBipartiteUndir", 1255, 11918
+graphName, nodeCount, relationshipCount
+"ictOccMonopartite", 97, 6292
+graphName, nodeCount, relationshipCount
+"ictSkillMonopartite", 819, 77810
+graphName, nodeCount, relationshipCount
+"fullBipartiteDir", 16978, 126051
+degOccWritten
+1255
+degSkillWritten
+1255
+degSkillWeightWritten
+1255
+skill, skillType, occCount, weightedReach
+"computer programming", "knowledge", 39, 29.0
+"JavaScript", "knowledge", 39, 21.0
+"PHP", "knowledge", 36, 18.5
+"Python (computer programming)", "knowledge", 35, 19.0
+"Java (computer programming)", "knowledge", 35, 18.5
+"AJAX", "knowledge", 35, 18.0
+"C++", "knowledge", 34, 17.5
+"ASP.NET", "knowledge", 33, 17.0
+"Ruby (computer programming)", "knowledge", 33, 17.0
+"Scala", "knowledge", 33, 17.0
+"Assembly (computer programming)", "knowledge", 32, 16.5
+"C#", "knowledge", 32, 16.5
+"COBOL", "knowledge", 32, 16.5
+"Common Lisp", "knowledge", 32, 16.5
+"Groovy", "knowledge", 32, 16.5
+occupation, iscoCode, requiredSkillsCount
+"database developer", "2521.3", 116
+"data warehouse designer", "2521.5", 110
+"software developer", "2512.4", 108
+"database designer", "2521.2", 103
+"web developer", "2513.5", 103
+"software analyst", "2512.2", 101
+"ICT network administrator", "2522.1.1", 98
+"ICT network engineer", "2523.3", 98
+"user interface developer", "2512.5", 98
+"ICT system analyst", "2511.13", 97
+skillFullScale, skillType, fullOccCount
+"use different communication channels", "skill/competence", 340
+"create solutions to problems", "skill/competence", 339
+"manage staff", "skill/competence", 334
+"keep records of work progress", "skill/competence", 321
+"manage budgets", "skill/competence", 319
+"have computer literacy", "skill/competence", 318
+"quality standards", "knowledge", 313
+"troubleshoot", "skill/competence", 300
+"speak different languages", "skill/competence", 278
+"identify customer's needs", "skill/competence", 261
+occComponentCount
+1
+occBetwWritten
+97
+occCloseWritten
+97
+skillBetwWritten
+819
+occupation, iscoCode, betweenness, closeness
+"numerical tool and process control programmer", "2514.4", 138.66, 0.7328
+"digital games developer", "2513.1", 125.27, 0.8496
+"broadcast technician", "3521.2", 102.02, 0.6115
+"cyber incident responder", "2529.7", 77.04, 0.8972
+"computer scientist", "2511.1", 69.53, 0.8276
+"ICT research consultant", "2511.12", 68.95, 0.8136
+"data scientist", "2511.4", 64.98, 0.7442
+"ICT consultant", "2511.10", 63.0, 0.8421
+"telecommunications engineering technician", "3522.1", 61.22, 0.8348
+"database developer", "2521.3", 39.4, 0.8649
+bridgeSkill, skillType, occCount, betweenness
+"manage personal professional development", "skill/competence", 8, 69014.29
+"create solutions to problems", "skill/competence", 14, 13266.87
+"perform project management", "skill/competence", 15, 11154.19
+"cloud technologies", "knowledge", 22, 10328.23
+"resource description framework query language", "knowledge", 26, 7636.64
+"ICT communications protocols", "knowledge", 8, 6955.92
+"edit recorded sound", "skill/competence", 8, 6700.97
+"query languages", "knowledge", 24, 6586.36
+"SPARQL", "knowledge", 25, 6539.32
+"LINQ", "knowledge", 25, 6539.32
+prBipartiteWritten
+1255
+prSkillWritten
+819
+skill, skillType, occCount, bipartitePageRank, monopartitePageRank
+"computer programming", "knowledge", 39, 2.8774, 5.2972
+"define technical requirements", "skill/competence", 22, 2.3416, 2.7074
+"use an application-specific interface", "skill/competence", 26, 2.2308, 3.5338
+"JavaScript", "knowledge", 39, 2.1396, 5.1085
+"resource description framework query language", "knowledge", 26, 2.0917, 3.5423
+"ICT security legislation", "knowledge", 27, 1.9896, 3.7013
+"ICT debugging tools", "knowledge", 26, 1.9555, 2.9733
+"digital systems", "knowledge", 21, 1.9337, 2.343
+"Python (computer programming)", "knowledge", 35, 1.9286, 4.9292
+"query languages", "knowledge", 24, 1.9043, 3.1693
+"PHP", "knowledge", 36, 1.8789, 4.9255
+"systems development life-cycle", "knowledge", 22, 1.8731, 2.6234
+"Java (computer programming)", "knowledge", 35, 1.8704, 4.6686
+"AJAX", "knowledge", 35, 1.8289, 4.7835
+"interpret technical texts", "skill/competence", 18, 1.8259, 2.2424
+ictOccN, ictSkillN, ictBiEdges, densityBipartiteICT, monoOccUndirectedPairs, densityMonopartiteOccICT, fullOccN, fullSkillN, fullBiEdges, densityBipartiteFull
+97, 1158, 5959, 0.0531, 3146, 0.6757, 3039, 13939, 126051, 0.003
+communityCount, modularity, modularities
+5, 0.23437809959991823, [0.21069820891034483, 0.23437809959991823]
+communityId, memberCount, sampleMembers
+82, 29, ["ICT security administrator", "digital forensics expert", "cyber incident responder", "ICT disaster recovery analyst", "ICT help desk manager", "embedded systems security engineer", "green ICT consultant", "chief ICT security officer"]
+60, 28, ["software analyst", "integration engineer", "embedded system designer", "blockchain developer", "enterprise architect", "mobile application developer", "ICT change and configuration manager", "ICT technician"]
+92, 25, ["ICT test analyst", "software tester", "data warehouse designer", "computer vision engineer", "data engineer", "data scientist", "digital games tester", "artificial intelligence engineer"]
+73, 13, ["performance video operator", "sound operator", "sound mastering engineer", "sound editor", "performance rental technician", "boom operator", "camera operator", "audio-visual technician"]
+74, 2, ["search engine optimisation expert", "web content manager"]
+occupationA, occupationB, jaccardSimilarity
+"data warehouse designer", "database designer", 0.885
+"mobile application developer", "industrial mobile devices software developer", 0.8632
+"ICT accessibility tester", "ICT usability tester", 0.8113
+"mobile application developer", "embedded systems software developer", 0.8022
+"embedded systems software developer", "industrial mobile devices software developer", 0.7742
+"embedded systems software developer", "ICT application developer", 0.7579
+"mobile application developer", "ICT application developer", 0.7379
+"ICT application developer", "software developer", 0.7304
+"ICT application configurator", "embedded systems software developer", 0.6848
+"industrial mobile devices software developer", "ICT application developer", 0.6822
+sourceOccupation, similarOccupation, iscoCode, gdsJaccardSimilarity
+"software developer", "ICT application developer", "2514.2", 0.7304
+"software developer", "mobile application developer", "2514.2.2", 0.6752
+"software developer", "embedded systems software developer", "2514.2.1", 0.6429
+"software developer", "industrial mobile devices software developer", "2514.3", 0.6417
+"software developer", "ICT system developer", "2511.15", 0.5891
+bipartitePath, hops
+["Occupation: ICT network engineer", "Skill: information security strategy", "Occupation: cyber incident responder"], 2
+occupationTransitionPath, totalInverseSharedDistance
+["software developer", "artificial intelligence engineer", "data scientist"], 0.0797

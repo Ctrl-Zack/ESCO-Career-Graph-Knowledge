@@ -1,0 +1,90 @@
+=== Running 04_queries_4_features.cypher on neo4j_fp_esco ===
+occupation, iscoCode, skill, skillType, reuseLevel, requirement, weight
+"software developer", "2512.4", "ICT debugging tools", "knowledge", "sector-specific", "essential", 1.0
+"software developer", "2512.4", "analyse software specifications", "skill/competence", "sector-specific", "essential", 1.0
+"software developer", "2512.4", "computer programming", "knowledge", "cross-sector", "essential", 1.0
+"software developer", "2512.4", "create flowchart diagram", "skill/competence", "cross-sector", "essential", 1.0
+"software developer", "2512.4", "debug software", "skill/competence", "sector-specific", "essential", 1.0
+"software developer", "2512.4", "define technical requirements", "skill/competence", "cross-sector", "essential", 1.0
+"software developer", "2512.4", "develop automated migration methods", "skill/competence", "sector-specific", "essential", 1.0
+"software developer", "2512.4", "develop software prototype", "skill/competence", "sector-specific", "essential", 1.0
+"software developer", "2512.4", "engineering principles", "knowledge", "cross-sector", "essential", 1.0
+"software developer", "2512.4", "engineering processes", "knowledge", "sector-specific", "essential", 1.0
+"software developer", "2512.4", "identify customer requirements", "skill/competence", "cross-sector", "essential", 1.0
+"software developer", "2512.4", "integrated development environment software", "knowledge", "sector-specific", "essential", 1.0
+"software developer", "2512.4", "interpret technical requirements", "skill/competence", "sector-specific", "essential", 1.0
+"software developer", "2512.4", "manage engineering project", "skill/competence", "cross-sector", "essential", 1.0
+"software developer", "2512.4", "perform scientific research", "skill/competence", "cross-sector", "essential", 1.0
+"software developer", "2512.4", "project management", "knowledge", "sector-specific", "essential", 1.0
+"software developer", "2512.4", "technical drawings", "knowledge", "cross-sector", "essential", 1.0
+"software developer", "2512.4", "tools for software configuration management", "knowledge", "sector-specific", "essential", 1.0
+"software developer", "2512.4", "use an application-specific interface", "skill/competence", "sector-specific", "essential", 1.0
+"software developer", "2512.4", "use software design patterns", "skill/competence", "sector-specific", "essential", 1.0
+"software developer", "2512.4", "use software libraries", "skill/competence", "sector-specific", "essential", 1.0
+"software developer", "2512.4", "use technical drawing software", "skill/competence", "cross-sector", "essential", 1.0
+"software developer", "2512.4", "utilise computer-aided software engineering tools", "skill/competence", "sector-specific", "essential", 1.0
+"software developer", "2512.4", "web services", "knowledge", "sector-specific", "essential", 1.0
+"software developer", "2512.4", "ABAP", "knowledge", "sector-specific", "optional", 0.5
+occupation, iscoCode, totalSkills, essentialCount, optionalCount, totalWeight
+"software developer", "2512.4", 108, 24, 84, 66.0
+occupation, hierarchyChain
+"software developer", ["2512.4 software developer", "2512 Software developers", "251 Software and applications developers and analysts", "25 Information and communications technology professionals", "2 Professionals"]
+occupation, iscoCode, matchedCount, essentialMatched, optionalMatched, weightedScore, weightedCoveragePct, skillCoveragePct
+"ICT application developer", "2514.2", 5, 3, 2, 4.0, 7.41, 5.49
+"software developer", "2512.4", 5, 3, 2, 4.0, 6.06, 4.63
+"embedded systems software developer", "2514.2.1", 4, 3, 1, 3.5, 7.61, 5.26
+"ICT application configurator", "2514.1", 4, 3, 1, 3.5, 7.29, 5.06
+"digital games developer", "2513.1", 4, 3, 1, 3.5, 6.93, 4.88
+"mobile application developer", "2514.2.2", 4, 3, 1, 3.5, 6.6, 4.55
+"industrial mobile devices software developer", "2514.3", 4, 3, 1, 3.5, 6.48, 4.49
+"ICT system developer", "2511.15", 4, 3, 1, 3.5, 5.98, 4.12
+"ICT network engineer", "2523.3", 4, 3, 1, 3.5, 5.79, 4.08
+"web developer", "2513.5", 4, 3, 1, 3.5, 5.43, 3.88
+similarOccupation, iscoCode, sharedCount, targetTotalSkills, jaccardSimilarity
+"ICT application developer", "2514.2", 84, 91, 0.7304
+"mobile application developer", "2514.2.2", 79, 88, 0.6752
+"web developer", "2513.5", 78, 103, 0.5865
+"industrial mobile devices software developer", "2514.3", 77, 89, 0.6417
+"ICT system developer", "2511.15", 76, 97, 0.5891
+"embedded systems software developer", "2514.2.1", 72, 76, 0.6429
+"user interface developer", "2512.5", 72, 98, 0.5373
+"digital games developer", "2513.1", 67, 82, 0.5447
+"ICT network engineer", "2523.3", 66, 98, 0.4714
+"ICT application configurator", "2514.1", 65, 79, 0.5328
+skill, skillType, requirement, weight, status, relatedSkills
+"analyse software specifications", "skill/competence", "essential", 1.0, "MISSING", ["ICT software specifications"]
+"create flowchart diagram", "skill/competence", "essential", 1.0, "MISSING", []
+"debug software", "skill/competence", "essential", 1.0, "MISSING", ["software anomalies", "ICT debugging tools"]
+"define technical requirements", "skill/competence", "essential", 1.0, "MISSING", ["biomechanics of sport performance"]
+"develop automated migration methods", "skill/competence", "essential", 1.0, "MISSING", []
+"develop software prototype", "skill/competence", "essential", 1.0, "MISSING", []
+"engineering principles", "knowledge", "essential", 1.0, "MISSING", ["examine engineering principles", "integrate engineering principles in architectural design", "teach engineering principles"]
+"engineering processes", "knowledge", "essential", 1.0, "MISSING", ["manage all process engineering activities"]
+"identify customer requirements", "skill/competence", "essential", 1.0, "MISSING", ["ICT system user requirements"]
+"integrated development environment software", "knowledge", "essential", 1.0, "MISSING", []
+"interpret technical requirements", "skill/competence", "essential", 1.0, "MISSING", ["biomechanics of sport performance"]
+"manage engineering project", "skill/competence", "essential", 1.0, "MISSING", ["project management principles", "project management"]
+"perform scientific research", "skill/competence", "essential", 1.0, "MISSING", ["scientific research methodology"]
+"project management", "knowledge", "essential", 1.0, "MISSING", ["manage research and development projects", "manage artistic project", "manage fisheries projects", "perform project management", "manage several projects"]
+"technical drawings", "knowledge", "essential", 1.0, "MISSING", ["use technical drawing software", "read engineering drawings", "draw up lighting plan", "make drawings", "make technical drawings of fashion pieces"]
+"tools for software configuration management", "knowledge", "essential", 1.0, "MISSING", []
+"use an application-specific interface", "skill/competence", "essential", 1.0, "MISSING", []
+"use software libraries", "skill/competence", "essential", 1.0, "MISSING", ["software components libraries"]
+"use technical drawing software", "skill/competence", "essential", 1.0, "MISSING", ["technical drawings", "design drawings"]
+"utilise computer-aided software engineering tools", "skill/competence", "essential", 1.0, "MISSING", ["computer engineering"]
+"web services", "knowledge", "essential", 1.0, "MISSING", []
+"ABAP", "knowledge", "optional", 0.5, "MISSING", []
+"AJAX", "knowledge", "optional", 0.5, "MISSING", []
+"APL", "knowledge", "optional", 0.5, "MISSING", []
+"ASP.NET", "knowledge", "optional", 0.5, "MISSING", []
+"Ajax Framework", "knowledge", "optional", 0.5, "MISSING", []
+"Ansible", "knowledge", "optional", 0.5, "MISSING", []
+"Apache Maven", "knowledge", "optional", 0.5, "MISSING", []
+"Apache Tomcat", "knowledge", "optional", 0.5, "MISSING", []
+"Assembly (computer programming)", "knowledge", "optional", 0.5, "MISSING", ["oversee pre-assembly operations", "assemble goods"]
+targetOccupation, totalRequired, ownedCount, missingEssential, missingOptional, skillCoveragePct, weightedCoveragePct
+"software developer", 108, 5, 21, 82, 4.63, 6.06
+fromOccupation, toOccupation, sharedSkills, bothEssential, sampleCoreBridges
+"software developer", "web developer", 78, 12, ["develop software prototype", "analyse software specifications", "tools for software configuration management", "use an application-specific interface", "create flowchart diagram", "ICT debugging tools", "use software libraries", "debug software", "computer programming", "integrated development environment software"]
+careerPath, hops
+["Occupation: ICT network engineer", "Skill: Internet of Things", "Occupation: cyber incident responder"], 2
