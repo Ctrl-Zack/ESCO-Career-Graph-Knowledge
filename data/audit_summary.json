@@ -1,0 +1,36 @@
+{
+  "deduplication": {
+    "occupations_raw": 3043,
+    "occupations_unique": 3039,
+    "occupations_duplicates_removed": 4,
+    "skills_raw": 13960,
+    "skills_unique": 13939,
+    "skills_duplicates_removed": 21,
+    "isco_groups_duplicates_removed": 0,
+    "skill_groups_duplicates_removed": 0
+  },
+  "full": {
+    "occupations": 3039,
+    "skills": 13939,
+    "isco_groups": 619,
+    "skill_groups": 640,
+    "requires_skill": 126051,
+    "requires_skill_essential": 67600,
+    "requires_skill_optional": 58451,
+    "related_skill": 5818,
+    "broader_occ": 3648,
+    "broader_skill": 20819
+  },
+  "ict": {
+    "occupations": 97,
+    "skills": 1158,
+    "isco_groups": 23,
+    "skill_groups": 278,
+    "requires_skill": 5959,
+    "requires_skill_essential": 2287,
+    "requires_skill_optional": 3672,
+    "related_skill_internal": 378,
+    "broader_occ": 118,
+    "broader_skill": 1791
+  }
+}

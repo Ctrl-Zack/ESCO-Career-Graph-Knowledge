@@ -14,15 +14,20 @@ All three members execute all four KBE phases (Acquisition, Representation, Infe
 | **Muhammad Zaky Zein** | `5025241148` | Skill Gap Analysis | `essential` (`1.0`) vs `optional` (`0.5`) modeling, `RELATED_SKILL` graph links, `OWNED`/`MISSING` partitioning, and Skill Coverage |
 | **Naufaldi Faqih Abimanyu** | `5025241184` | Career Exploration & Pathfinding | `BROADER_THAN` taxonomy (`:ISCOGroup`, `:SkillGroup`), bipartite and monopartite GDS projections, centrality metrics, PageRank, density, and Dijkstra paths |
 
-## Stage 0 Setup
+## Integrated Modules on `main`
 
-### Prerequisites
-- Docker and Docker Compose
-- Python 3.10+ (stdlib only)
+- **Data Preparation (`scripts/prepare_esco_csv.py`):** Full ESCO v1.2.1 (`data/full/`) and ICT subgraph (`data/ict/`, ISCO `25xx` & `35xx`) CSVs with URI deduplication and `data/audit_summary.json`.
+- **Neo4j Schema & Cypher (`cypher/`):** Schema constraints/indexes, full & ICT imports, integrity verification, 4-feature parameterized queries, 8 Neo4j GDS metrics/projections, and browser visualization queries.
+- **Interactive Career Explorer (`app/server.py`, `app/index.html`):** Zero-dependency HTTP API and 4-tab web UI covering Career Exploration, Recommendation, Skill Gap, and Career Path.
 
-### Start Neo4j 5 with Graph Data Science
+## Quick Start
+
 ```bash
 docker compose up -d
+python3 scripts/run_cypher.py cypher/01_schema.cypher
+python3 scripts/run_cypher.py cypher/02_import_full.cypher
+python3 scripts/run_cypher.py cypher/03_verify_integrity.cypher
+python3 scripts/run_cypher.py cypher/04_queries_4_features.cypher
+python3 scripts/run_cypher.py cypher/05_gds_analysis.cypher
+python3 app/server.py --port 8080
 ```
-
-Neo4j Browser is available at `http://localhost:7474` (`neo4j` / `password123`).

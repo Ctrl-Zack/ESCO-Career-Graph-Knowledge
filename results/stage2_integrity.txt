@@ -1,0 +1,9 @@
+=== Running 03_verify_integrity.cypher on neo4j_fp_esco ===
+totalOcc, ictOcc, totalSkill, ictSkill, iscoGroup, skillGroup
+3039, 97, 13939, 1158, 619, 640
+totalReq, fullEssential, fullOptional, ictReq, ictEssential, ictOptional
+126051, 67600, 58451, 5959, 2287, 3672
+relatedSkill, broaderOcc, broaderSkill
+5818, 3648, 20819
+invalidWeightCount
+0
