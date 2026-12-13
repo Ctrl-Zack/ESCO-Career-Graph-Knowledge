@@ -37,14 +37,54 @@
       --r-card: 8px;
       --r-pill: 999px;
       --ease: cubic-bezier(0.23, 1, 0.32, 1);
+      --tab-bar-bg: var(--surface-muted);
+      --tab-active-bg: var(--bg);
+      --tab-border: var(--border-strong);
+      --tab-muted: var(--muted);
+      --tab-active-text: var(--accent);
+      --tab-curve: 10px;
     }
 
     *, *::before, *::after {
       box-sizing: border-box;
     }
 
+    [hidden] {
+      display: none !important;
+    }
+
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(142, 142, 147, 0.4) transparent;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background-color: rgba(142, 142, 147, 0.4);
+      border-radius: 9999px;
+      border: 2px solid transparent;
+      background-clip: content-box;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background-color: rgba(142, 142, 147, 0.7);
+    }
+
+    ::-webkit-scrollbar-button {
+      display: none;
+    }
+
     html {
       overflow-x: hidden;
+      scrollbar-gutter: stable;
     }
 
     body {
@@ -146,48 +186,91 @@
     }
 
     .nav-shell {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
+      background: var(--tab-bar-bg);
+      box-shadow: inset 0 -1px 0 var(--tab-border);
       width: 100%;
     }
 
     .nav-inner {
       max-width: 1200px;
       margin: 0 auto;
-      padding: 0 24px;
+      padding: 10px 24px 0;
     }
 
     .tabs {
+      position: relative;
       display: flex;
+      align-items: flex-end;
       gap: 4px;
-      overflow-x: auto;
-      scrollbar-width: thin;
-      padding: 8px 0;
+      padding: 0 var(--tab-curve);
+      margin: 0 calc(-1 * var(--tab-curve));
+    }
+
+    .tab-indicator {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      z-index: 1;
+      pointer-events: none;
+      background-color: var(--tab-active-bg);
+      border: 1px solid var(--tab-border);
+      border-bottom: 1px solid var(--tab-active-bg);
+      border-radius: var(--tab-curve) var(--tab-curve) 0 0;
+      will-change: transform, width;
+    }
+
+    .tab-indicator.ready {
+      transition: transform 300ms cubic-bezier(0.25, 1, 0.5, 1), width 300ms cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    .tab-indicator::before,
+    .tab-indicator::after {
+      content: "";
+      position: absolute;
+      bottom: -1px;
+      width: var(--tab-curve);
+      height: var(--tab-curve);
+      pointer-events: none;
+    }
+
+    .tab-indicator::before {
+      left: calc(-1 * var(--tab-curve));
+      border-right: 1px solid var(--tab-border);
+      border-bottom: 1px solid var(--tab-border);
+      border-bottom-right-radius: var(--tab-curve);
+      box-shadow: 4px 4px 0 2px var(--tab-active-bg);
+    }
+
+    .tab-indicator::after {
+      right: calc(-1 * var(--tab-curve));
+      border-left: 1px solid var(--tab-border);
+      border-bottom: 1px solid var(--tab-border);
+      border-bottom-left-radius: var(--tab-curve);
+      box-shadow: -4px 4px 0 2px var(--tab-active-bg);
     }
 
     .tab-btn {
-      border: 1px solid transparent;
+      position: relative;
+      z-index: 2;
+      border: none;
       background: transparent;
-      color: var(--muted);
+      color: var(--tab-muted);
       font: inherit;
       font-size: 0.88rem;
-      font-weight: 500;
-      padding: 8px 14px;
-      border-radius: var(--r-ctrl);
+      font-weight: 600;
+      padding: 10px 16px 11px;
+      border-radius: var(--tab-curve) var(--tab-curve) 0 0;
       cursor: pointer;
       white-space: nowrap;
-      transition: background-color 120ms var(--ease), color 120ms var(--ease), border-color 120ms var(--ease);
+      transition: color 250ms var(--ease);
     }
 
     .tab-btn:hover:not([aria-selected="true"]) {
       color: var(--ink);
-      background: var(--surface-muted);
     }
 
     .tab-btn[aria-selected="true"] {
-      background: var(--accent);
-      color: #FFFFFF;
-      font-weight: 600;
+      color: var(--tab-active-text);
     }
 
     .main-shell {
@@ -198,17 +281,24 @@
       flex: 1;
     }
 
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
     .panel {
       display: none;
-      opacity: 0;
-      transform: translateY(4px);
-      transition: opacity 180ms var(--ease), transform 180ms var(--ease);
     }
 
     .panel.active {
       display: block;
-      opacity: 1;
-      transform: translateY(0);
+      animation: fadeSlideUp 300ms cubic-bezier(0.25, 0.46, 0.45, 0.94) 75ms both;
     }
 
     .card {
@@ -288,6 +378,268 @@
     input:focus-visible {
       border-color: var(--accent);
       box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    /* Searchable ARIA combobox dropdown */
+    .combobox {
+      position: relative;
+      width: 100%;
+    }
+
+    .combobox-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .combobox input[role="combobox"] {
+      padding-right: 38px;
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease), box-shadow 150ms var(--ease);
+    }
+
+    .combobox-toggle {
+      position: absolute;
+      right: 2px;
+      top: 2px;
+      bottom: 2px;
+      width: 34px;
+      padding: 0;
+      border: 0;
+      border-radius: calc(var(--r-ctrl) - 2px);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease);
+    }
+
+    .combobox-toggle:hover {
+      background: var(--surface-muted);
+      color: var(--ink);
+    }
+
+    .combobox.is-open input[role="combobox"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+      caret-color: #FFFFFF;
+      box-shadow: none;
+    }
+
+    .combobox.is-open input[role="combobox"]::placeholder {
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .combobox.is-open .combobox-toggle {
+      background: transparent;
+      color: #FFFFFF;
+    }
+
+    .combobox.is-open .combobox-toggle:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+    }
+
+    .combobox.is-disabled input[role="combobox"],
+    .combobox.is-disabled .combobox-toggle {
+      background: var(--surface-muted);
+      color: var(--muted);
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+
+    .combobox-toggle svg {
+      width: 16px;
+      height: 16px;
+      transition: transform 180ms var(--ease);
+    }
+
+    .combobox.is-open .combobox-toggle svg,
+    .combobox-toggle[aria-expanded="true"] svg {
+      transform: rotate(180deg);
+    }
+
+    .combobox-menu {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 4px);
+      z-index: 40;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: var(--r-ctrl);
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.08);
+      max-height: 310px;
+      overflow-y: auto;
+      max-width: 100%;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(-6px) scaleY(0.96);
+      transform-origin: top center;
+      transition: opacity 180ms var(--ease), transform 180ms var(--ease), visibility 0s linear 180ms;
+    }
+
+    .combobox.is-open .combobox-menu {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0) scaleY(1);
+      transition: opacity 180ms var(--ease), transform 180ms var(--ease), visibility 0s linear 0s;
+    }
+
+    .combobox-meta-bar {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 7px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px 8px;
+    }
+
+    .combobox-meta {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .combobox-meta-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .combobox-mini-btn {
+      font: inherit;
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--r-badge);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .combobox-mini-btn[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .combobox-mini-done {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .combobox-list {
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .combobox-option {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px 10px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      color: #334155;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--r-ctrl);
+      cursor: pointer;
+      transition: background-color 120ms var(--ease), border-color 120ms var(--ease), color 120ms var(--ease);
+    }
+
+    .combobox-option-main {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .combobox-check {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      border-radius: 4px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+    }
+
+    .combobox-option[aria-selected="true"] .combobox-check {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .combobox-single-check {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      color: var(--accent);
+    }
+
+    .combobox-option-label {
+      font-weight: 500;
+      overflow-wrap: anywhere;
+    }
+
+    .combobox-option-meta {
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--r-badge);
+      padding: 1px 6px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .combobox-option.is-active,
+    .combobox-option:hover {
+      background: #EBF1F5;
+      color: #0F172A;
+    }
+
+    .combobox-option[aria-selected="true"] {
+      background: #E6F4F1;
+      border-color: #99D5CB;
+    }
+
+    .combobox-option[aria-selected="true"] .combobox-option-label {
+      color: #0F766E;
+      font-weight: 600;
+    }
+
+    .combobox-option.is-added .combobox-option-meta {
+      background: var(--essential-soft);
+      border-color: var(--essential-border);
+      color: var(--essential);
+    }
+
+    .combobox-empty {
+      padding: 12px 10px;
+      font-size: 0.84rem;
+      color: var(--muted);
     }
 
     .btn-primary,
@@ -389,29 +741,121 @@
       color: var(--accent);
     }
 
-    /* Skill tag picker */
-    .picker-box {
-      margin-top: 12px;
-      padding: 12px;
-      border: 1px solid var(--border);
-      border-radius: var(--r-card);
-      background: var(--bg);
+    .preset-btn.is-active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
     }
 
-    .picker-controls {
+    /* Unified token multi-select combobox */
+    .field-label-row {
       display: flex;
       flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
       gap: 8px;
-      align-items: flex-end;
     }
 
-    .chip-list {
+    .field-label-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .count-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: var(--r-pill);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-size: 0.74rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .token-box {
+      min-height: 44px;
+      padding: 5px 40px 5px 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-ctrl);
+      background: var(--surface);
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      cursor: text;
+      transition: border-color 120ms var(--ease), box-shadow 120ms var(--ease);
+    }
+
+    .combobox-token:focus-within .token-box,
+    .combobox-token.is-open .token-box {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .token-chips {
+      display: contents;
+    }
+
+    .token-box input.token-search {
+      flex: 1 1 150px;
+      min-width: 110px;
+      width: auto;
+      border: 0;
+      padding: 4px 2px;
+      background: transparent;
+      box-shadow: none;
+      font: inherit;
+      font-size: 0.9rem;
+      color: var(--ink);
+    }
+
+    .token-box input.token-search:focus-visible {
+      outline: none;
+      box-shadow: none;
+    }
+
+    .combobox-token.is-open input[role="combobox"] {
+      background: transparent;
+      border-color: transparent;
+      color: var(--ink);
+      caret-color: var(--ink);
+    }
+
+    .combobox-token.is-open input[role="combobox"]::placeholder {
+      color: var(--muted);
+    }
+
+    .combobox-token .combobox-toggle {
+      top: 4px;
+      bottom: 4px;
+      right: 4px;
+      height: auto;
+    }
+
+    .combobox-token.is-open .combobox-toggle {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .combobox-token.is-open .combobox-toggle:hover {
+      background: var(--accent-hover);
+      color: #FFFFFF;
+    }
+
+    .popular-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
       gap: 6px;
       margin-top: 10px;
-      min-height: 28px;
-      align-items: center;
+    }
+
+    .popular-row[hidden],
+    [hidden] {
+      display: none !important;
     }
 
     .skill-chip {
@@ -777,6 +1221,17 @@
       }
     }
 
+    @media (max-width: 640px) {
+      .tabs {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .tabs::-webkit-scrollbar {
+        display: none;
+      }
+    }
+
     @media (max-width: 600px) {
       .header-inner,
       .nav-inner,
@@ -784,6 +1239,9 @@
       .site-footer {
         padding-left: 16px;
         padding-right: 16px;
+      }
+      .nav-inner {
+        padding-top: 8px;
       }
       .card {
         padding: 14px;
@@ -801,9 +1259,19 @@
       .btn-ghost,
       .preset-btn,
       .chip-action,
+      .combobox-toggle,
+      .combobox-toggle svg,
+      .combobox-menu,
+      .combobox-option,
       input {
         transition: none !important;
         transform: none !important;
+      }
+      .tab-indicator {
+        transition: none !important;
+      }
+      .panel.active {
+        animation: none !important;
       }
     }
   </style>
@@ -829,6 +1297,7 @@
   <nav class="nav-shell" aria-label="Explorer views">
     <div class="nav-inner">
       <div class="tabs" role="tablist" aria-label="Knowledge graph modules">
+        <div class="tab-indicator" aria-hidden="true"></div>
         <button type="button" class="tab-btn" id="tab-btn-explore" role="tab" aria-selected="true" aria-controls="tab-explore" data-tab="explore">Career Exploration</button>
         <button type="button" class="tab-btn" id="tab-btn-recommend" role="tab" aria-selected="false" aria-controls="tab-recommend" data-tab="recommend" tabindex="-1">Recommendation</button>
         <button type="button" class="tab-btn" id="tab-btn-gap" role="tab" aria-selected="false" aria-controls="tab-gap" data-tab="gap" tabindex="-1">Skill Gap</button>
@@ -847,7 +1316,15 @@
         <div class="controls">
           <div class="field">
             <label for="explore-input">Target ICT occupation (ISCO 25xx / 35xx)</label>
-            <input id="explore-input" list="occ-options" value="software developer" autocomplete="off" />
+            <div class="combobox" data-selection-mode="one" data-drop-down-position="bottom">
+              <div class="combobox-input-wrap">
+                <input id="explore-input" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="explore-input-listbox" value="software developer" autocomplete="off" />
+                <button type="button" class="combobox-toggle" id="explore-input-toggle" aria-label="Toggle ICT occupation dropdown" aria-expanded="false" aria-controls="explore-input-listbox">
+                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </button>
+              </div>
+              <div class="combobox-menu" id="explore-input-listbox" role="listbox" aria-label="ICT occupations" aria-hidden="true"></div>
+            </div>
           </div>
           <button type="button" class="btn-primary" id="explore-btn">Inspect profile</button>
         </div>
@@ -859,24 +1336,30 @@
     <!-- TAB 2: CAREER RECOMMENDATION -->
     <section id="tab-recommend" class="panel" role="tabpanel" aria-labelledby="tab-btn-recommend" hidden>
       <div class="card">
+        <input type="hidden" id="rec-skills-input" value="computer programming, SQL, Python (computer programming), ICT debugging tools, use software design patterns" />
         <div class="controls">
           <div class="field">
-            <label for="rec-skills-input">User skills (comma-separated exact ESCO labels)</label>
-            <input id="rec-skills-input" value="computer programming, SQL, Python (computer programming), ICT debugging tools, use software design patterns" />
+            <div class="field-label-row">
+              <div class="field-label-meta">
+                <label for="rec-picker-input">Your skills</label>
+                <span class="count-pill" id="rec-count-badge">5 selected</span>
+              </div>
+              <button type="button" class="btn-ghost btn-xs" id="rec-clear-btn">Clear all</button>
+            </div>
+            <div class="combobox combobox-token" data-selection-mode="checkBox" data-drop-down-position="bottom">
+              <div class="combobox-input-wrap token-box" id="rec-token-box">
+                <span class="token-chips" id="rec-chips" aria-label="Selected recommendation skills"></span>
+                <input id="rec-picker-input" class="token-search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="rec-picker-input-listbox" placeholder="Search &amp; select ICT skills..." autocomplete="off" />
+                <button type="button" class="combobox-toggle" id="rec-picker-input-toggle" aria-label="Toggle ICT skill checkbox dropdown" aria-expanded="false" aria-controls="rec-picker-input-listbox">
+                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </button>
+              </div>
+              <div class="combobox-menu" id="rec-picker-input-listbox" role="listbox" aria-multiselectable="true" aria-label="ICT skills" aria-hidden="true"></div>
+            </div>
           </div>
           <button type="button" class="btn-primary" id="rec-btn">Rank careers</button>
         </div>
-        <div class="picker-box">
-          <div class="picker-controls">
-            <div class="field">
-              <label for="rec-picker-input">Add ICT skill from ESCO catalog</label>
-              <input id="rec-picker-input" list="skill-options" placeholder="Type to search 1,158 ICT skills..." autocomplete="off" />
-            </div>
-            <button type="button" class="btn-secondary" id="rec-add-btn">Add skill</button>
-            <button type="button" class="btn-secondary" id="rec-clear-btn">Clear</button>
-          </div>
-          <div class="chip-list" id="rec-chips" aria-label="Selected recommendation skills"></div>
-        </div>
+        <div class="popular-row" id="rec-popular" hidden></div>
         <div class="presets-row">
           <span class="presets-label">Student presets:</span>
           <button type="button" class="preset-btn" data-preset-target="recommend" data-preset="se">Software Engineering</button>
@@ -892,28 +1375,42 @@
     <!-- TAB 3: SKILL GAP ANALYSIS -->
     <section id="tab-gap" class="panel" role="tabpanel" aria-labelledby="tab-btn-gap" hidden>
       <div class="card">
+        <input type="hidden" id="gap-skills-input" value="computer programming, SQL, Python (computer programming), ICT debugging tools, use software design patterns" />
         <div class="controls">
           <div class="field field-compact">
             <label for="gap-occ-input">Target ICT occupation</label>
-            <input id="gap-occ-input" list="occ-options" value="software developer" autocomplete="off" />
+            <div class="combobox" data-selection-mode="one" data-drop-down-position="bottom">
+              <div class="combobox-input-wrap">
+                <input id="gap-occ-input" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="gap-occ-input-listbox" value="software developer" autocomplete="off" />
+                <button type="button" class="combobox-toggle" id="gap-occ-input-toggle" aria-label="Toggle target ICT occupation dropdown" aria-expanded="false" aria-controls="gap-occ-input-listbox">
+                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </button>
+              </div>
+              <div class="combobox-menu" id="gap-occ-input-listbox" role="listbox" aria-label="Target ICT occupations" aria-hidden="true"></div>
+            </div>
           </div>
           <div class="field">
-            <label for="gap-skills-input">Current skills (comma-separated exact ESCO labels)</label>
-            <input id="gap-skills-input" value="computer programming, SQL, Python (computer programming), ICT debugging tools, use software design patterns" />
+            <div class="field-label-row">
+              <div class="field-label-meta">
+                <label for="gap-picker-input">Current skills</label>
+                <span class="count-pill" id="gap-count-badge">5 selected</span>
+              </div>
+              <button type="button" class="btn-ghost btn-xs" id="gap-clear-btn">Clear all</button>
+            </div>
+            <div class="combobox combobox-token" data-selection-mode="checkBox" data-drop-down-position="bottom">
+              <div class="combobox-input-wrap token-box" id="gap-token-box">
+                <span class="token-chips" id="gap-chips" aria-label="Selected current skills"></span>
+                <input id="gap-picker-input" class="token-search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="gap-picker-input-listbox" placeholder="Search &amp; select ICT skills..." autocomplete="off" />
+                <button type="button" class="combobox-toggle" id="gap-picker-input-toggle" aria-label="Toggle current ICT skill checkbox dropdown" aria-expanded="false" aria-controls="gap-picker-input-listbox">
+                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </button>
+              </div>
+              <div class="combobox-menu" id="gap-picker-input-listbox" role="listbox" aria-multiselectable="true" aria-label="Current ICT skills" aria-hidden="true"></div>
+            </div>
           </div>
           <button type="button" class="btn-primary" id="gap-btn">Analyze gap</button>
         </div>
-        <div class="picker-box">
-          <div class="picker-controls">
-            <div class="field">
-              <label for="gap-picker-input">Add current skill from ESCO catalog</label>
-              <input id="gap-picker-input" list="skill-options" placeholder="Type to search 1,158 ICT skills..." autocomplete="off" />
-            </div>
-            <button type="button" class="btn-secondary" id="gap-add-btn">Add skill</button>
-            <button type="button" class="btn-secondary" id="gap-clear-btn">Clear</button>
-          </div>
-          <div class="chip-list" id="gap-chips" aria-label="Selected current skills"></div>
-        </div>
+        <div class="popular-row" id="gap-popular" hidden></div>
         <div class="presets-row">
           <span class="presets-label">Student presets:</span>
           <button type="button" class="preset-btn" data-preset-target="gap" data-preset="se">Software Engineering</button>
@@ -932,12 +1429,28 @@
         <div class="controls">
           <div class="field">
             <label for="path-from-input">Origin occupation</label>
-            <input id="path-from-input" list="occ-options" value="ICT network engineer" autocomplete="off" />
+            <div class="combobox" data-selection-mode="one" data-drop-down-position="bottom">
+              <div class="combobox-input-wrap">
+                <input id="path-from-input" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="path-from-input-listbox" value="ICT network engineer" autocomplete="off" />
+                <button type="button" class="combobox-toggle" id="path-from-input-toggle" aria-label="Toggle origin occupation dropdown" aria-expanded="false" aria-controls="path-from-input-listbox">
+                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </button>
+              </div>
+              <div class="combobox-menu" id="path-from-input-listbox" role="listbox" aria-label="Origin occupations" aria-hidden="true"></div>
+            </div>
           </div>
           <button type="button" class="btn-secondary" id="path-swap-btn" aria-label="Swap origin and destination occupations">Swap</button>
           <div class="field">
             <label for="path-to-input">Destination occupation</label>
-            <input id="path-to-input" list="occ-options" value="cyber incident responder" autocomplete="off" />
+            <div class="combobox" data-selection-mode="one" data-drop-down-position="bottom">
+              <div class="combobox-input-wrap">
+                <input id="path-to-input" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="path-to-input-listbox" value="cyber incident responder" autocomplete="off" />
+                <button type="button" class="combobox-toggle" id="path-to-input-toggle" aria-label="Toggle destination occupation dropdown" aria-expanded="false" aria-controls="path-to-input-listbox">
+                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </button>
+              </div>
+              <div class="combobox-menu" id="path-to-input-listbox" role="listbox" aria-label="Destination occupations" aria-hidden="true"></div>
+            </div>
           </div>
           <button type="button" class="btn-primary" id="path-btn">Trace path</button>
         </div>
@@ -963,6 +1476,8 @@
     };
 
     const state = {
+      catalog: { occupations: [], skills: [] },
+      comboboxes: [],
       exploreData: null,
       exploreFilter: "all",
       exploreSearch: "",
@@ -1079,12 +1594,44 @@
       return data;
     }
 
+    function closeAllComboboxes(exceptId = null) {
+      state.comboboxes.forEach((cb) => {
+        if (cb.inputId !== exceptId) cb.close();
+      });
+    }
+
+    const tabIndicatorEl = document.querySelector(".tab-indicator");
+    const tabsContainerEl = document.querySelector(".tabs");
+
+    function moveIndicator(activeTabBtn) {
+      if (!tabIndicatorEl || !activeTabBtn) return;
+      tabIndicatorEl.style.width = `${activeTabBtn.offsetWidth}px`;
+      tabIndicatorEl.style.height = `${activeTabBtn.offsetHeight}px`;
+      tabIndicatorEl.style.transform = `translateX(${activeTabBtn.offsetLeft}px)`;
+    }
+
+    function scrollTabIntoView(activeTabBtn) {
+      if (!tabsContainerEl || !activeTabBtn) return;
+      if (tabsContainerEl.scrollWidth <= tabsContainerEl.clientWidth) return;
+      const pad = 12;
+      const left = activeTabBtn.offsetLeft - pad;
+      const right = activeTabBtn.offsetLeft + activeTabBtn.offsetWidth + pad;
+      if (left < tabsContainerEl.scrollLeft) {
+        tabsContainerEl.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
+      } else if (right > tabsContainerEl.scrollLeft + tabsContainerEl.clientWidth) {
+        tabsContainerEl.scrollTo({ left: right - tabsContainerEl.clientWidth, behavior: "smooth" });
+      }
+    }
+
     function switchTab(target) {
+      closeAllComboboxes();
       const buttons = Array.from(document.querySelectorAll(".tab-btn"));
+      let activeBtn = null;
       buttons.forEach((btn) => {
         const active = btn.dataset.tab === target;
         btn.setAttribute("aria-selected", active ? "true" : "false");
         btn.setAttribute("tabindex", active ? "0" : "-1");
+        if (active) activeBtn = btn;
       });
       document.querySelectorAll(".panel").forEach((panel) => {
         const active = panel.id === `tab-${target}`;
@@ -1095,6 +1642,10 @@
           panel.setAttribute("hidden", "");
         }
       });
+      if (activeBtn) {
+        moveIndicator(activeBtn);
+        scrollTabIntoView(activeBtn);
+      }
     }
 
     const tabButtons = Array.from(document.querySelectorAll(".tab-btn"));
@@ -1114,22 +1665,95 @@
       });
     });
 
+    function initTabIndicator() {
+      const initialBtn = document.querySelector('.tab-btn[aria-selected="true"]') || document.getElementById("tab-btn-explore");
+      if (!initialBtn) return;
+      moveIndicator(initialBtn);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          if (tabIndicatorEl) tabIndicatorEl.classList.add("ready");
+        });
+      });
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          const currentBtn = document.querySelector('.tab-btn[aria-selected="true"]');
+          if (currentBtn) moveIndicator(currentBtn);
+        });
+      }
+    }
+
+    initTabIndicator();
+
+    window.addEventListener("resize", () => {
+      const currentBtn = document.querySelector('.tab-btn[aria-selected="true"]');
+      if (currentBtn) moveIndicator(currentBtn);
+    });
+
+    const SKILL_UI_META = {
+      "rec-skills-input": {
+        badgeId: "rec-count-badge",
+        clearId: "rec-clear-btn",
+        popularId: "rec-popular",
+        chipsId: "rec-chips",
+        target: "recommend",
+        onRun: () => runRecommend()
+      },
+      "gap-skills-input": {
+        badgeId: "gap-count-badge",
+        clearId: "gap-clear-btn",
+        popularId: "gap-popular",
+        chipsId: "gap-chips",
+        target: "gap",
+        onRun: () => runGap()
+      }
+    };
+
+    function renderPopularRow(inputId) {
+      const meta = SKILL_UI_META[inputId];
+      if (!meta) return;
+      const box = document.getElementById(meta.popularId);
+      if (!box) return;
+      clearNode(box);
+      const topSkills = (state.catalog.skills || []).slice(0, 6);
+      if (topSkills.length === 0) return;
+      box.appendChild(el("span", { className: "presets-label" }, "Quick-add top ICT skills:"));
+      topSkills.forEach((s) => {
+        box.appendChild(
+          el("button", {
+            type: "button",
+            className: "chip-action",
+            onClick: () => addSkillToInput(inputId, meta.chipsId, s.label, meta.onRun)
+          }, `+ ${s.label}`)
+        );
+      });
+    }
+
+    function updatePresetHighlights(inputId, skills) {
+      const meta = SKILL_UI_META[inputId];
+      if (!meta) return;
+      const activeKey = skills.slice().sort().join("|").toLowerCase();
+      document.querySelectorAll(`[data-preset-target="${meta.target}"]`).forEach((btn) => {
+        const presetKey = parseSkills(PRESETS[btn.dataset.preset]).sort().join("|").toLowerCase();
+        btn.classList.toggle("is-active", Boolean(activeKey) && activeKey === presetKey);
+      });
+    }
+
     function syncSkillChips(inputId, chipsId, onRemoveCallback) {
       const inputEl = document.getElementById(inputId);
       const chipsEl = document.getElementById(chipsId);
       const skills = parseSkills(inputEl.value);
       clearNode(chipsEl);
-      if (skills.length === 0) {
-        chipsEl.appendChild(el("span", { className: "muted-note" }, "No skills selected yet. Search above or pick a student preset."));
-        return;
-      }
       for (const skill of skills) {
         const removeBtn = el("button", {
           type: "button",
           className: "chip-remove",
           "aria-label": `Remove ${skill}`,
           textContent: "x",
-          onClick: () => {
+          onMousedown: (ev) => {
+            ev.stopPropagation();
+          },
+          onClick: (ev) => {
+            ev.stopPropagation();
             const remaining = parseSkills(inputEl.value).filter((s) => s !== skill);
             inputEl.value = remaining.join(", ");
             syncSkillChips(inputId, chipsId, onRemoveCallback);
@@ -1138,6 +1762,26 @@
         });
         chipsEl.appendChild(el("span", { className: "skill-chip" }, skill, removeBtn));
       }
+      const uiMeta = SKILL_UI_META[inputId];
+      if (uiMeta) {
+        const badgeEl = document.getElementById(uiMeta.badgeId);
+        const clearEl = document.getElementById(uiMeta.clearId);
+        const popEl = document.getElementById(uiMeta.popularId);
+        if (badgeEl) badgeEl.textContent = `${skills.length} selected`;
+        if (clearEl) {
+          if (skills.length === 0) clearEl.setAttribute("hidden", "");
+          else clearEl.removeAttribute("hidden");
+        }
+        if (popEl) {
+          if (skills.length === 0 && (state.catalog.skills || []).length > 0) {
+            popEl.removeAttribute("hidden");
+          } else {
+            popEl.setAttribute("hidden", "");
+          }
+        }
+        updatePresetHighlights(inputId, skills);
+      }
+      state.comboboxes.forEach((cb) => cb.refresh());
     }
 
     function addSkillToInput(inputId, chipsId, skill, onChange) {
@@ -1154,32 +1798,399 @@
       return true;
     }
 
-    function wireSkillPicker(inputId, pickerId, addBtnId, clearBtnId, chipsId, onRun) {
+    function toggleSkillInInput(inputId, chipsId, skill, onChange) {
+      const trimmed = String(skill || "").trim();
+      if (!trimmed) return false;
+      const inputEl = document.getElementById(inputId);
+      const current = parseSkills(inputEl.value);
+      const exists = current.includes(trimmed);
+      const next = exists ? current.filter((s) => s !== trimmed) : current.concat(trimmed);
+      inputEl.value = next.join(", ");
+      syncSkillChips(inputId, chipsId, onChange);
+      if (onChange) onChange();
+      return !exists;
+    }
+
+    function matchCatalogSkill(rawPiece) {
+      const q = String(rawPiece || "").trim().toLowerCase();
+      if (!q) return null;
+      const catalog = state.catalog.skills || [];
+      if (catalog.length === 0) return rawPiece.trim();
+      const exact = catalog.find((s) => s.label.toLowerCase() === q);
+      if (exact) return exact.label;
+      const prefix = catalog.find((s) => s.label.toLowerCase().startsWith(q));
+      if (prefix) return prefix.label;
+      return null;
+    }
+
+    function wireSkillPicker(inputId, pickerId, clearBtnId, chipsId, tokenBoxId, onRun) {
       const inputEl = document.getElementById(inputId);
       const pickerEl = document.getElementById(pickerId);
-      const addBtn = document.getElementById(addBtnId);
       const clearBtn = document.getElementById(clearBtnId);
+      const tokenBoxEl = document.getElementById(tokenBoxId);
 
-      const handleAdd = () => {
-        if (addSkillToInput(inputId, chipsId, pickerEl.value, onRun)) {
-          pickerEl.value = "";
-          pickerEl.focus();
-        }
-      };
+      if (tokenBoxEl) {
+        tokenBoxEl.addEventListener("mousedown", (ev) => {
+          if (ev.target.closest(".chip-remove") || ev.target.closest(".combobox-toggle")) return;
+          if (ev.target !== pickerEl) {
+            ev.preventDefault();
+            pickerEl.focus();
+          }
+        });
+      }
 
-      addBtn.addEventListener("click", handleAdd);
       pickerEl.addEventListener("keydown", (ev) => {
-        if (ev.key === "Enter") {
+        if (ev.key === "Backspace" && !pickerEl.value) {
+          const current = parseSkills(inputEl.value);
+          if (current.length > 0) {
+            ev.preventDefault();
+            current.pop();
+            inputEl.value = current.join(", ");
+            syncSkillChips(inputId, chipsId, onRun);
+            if (onRun) onRun();
+          }
+        } else if (ev.key === "Enter" && pickerEl.getAttribute("aria-expanded") !== "true") {
           ev.preventDefault();
-          handleAdd();
+          const matched = matchCatalogSkill(pickerEl.value);
+          if (matched && addSkillToInput(inputId, chipsId, matched, onRun)) {
+            pickerEl.value = "";
+          }
         }
       });
+
+      pickerEl.addEventListener("paste", (ev) => {
+        const text = ev.clipboardData ? ev.clipboardData.getData("text") : "";
+        if (!text || !text.includes(",")) return;
+        ev.preventDefault();
+        const current = parseSkills(inputEl.value);
+        let addedAny = false;
+        for (const piece of text.split(",")) {
+          const matched = matchCatalogSkill(piece);
+          if (matched && !current.includes(matched)) {
+            current.push(matched);
+            addedAny = true;
+          }
+        }
+        if (addedAny) {
+          inputEl.value = current.join(", ");
+          pickerEl.value = "";
+          syncSkillChips(inputId, chipsId, onRun);
+          if (onRun) onRun();
+        }
+      });
+
       clearBtn.addEventListener("click", () => {
         inputEl.value = "";
+        pickerEl.value = "";
         syncSkillChips(inputId, chipsId, onRun);
       });
-      inputEl.addEventListener("input", () => syncSkillChips(inputId, chipsId, onRun));
       syncSkillChips(inputId, chipsId, onRun);
+    }
+
+    function makeCheckSvg(className) {
+      return svgEl("svg", {
+        class: className || "",
+        width: "12",
+        height: "12",
+        viewBox: "0 0 12 12",
+        fill: "none",
+        "aria-hidden": "true"
+      },
+        svgEl("path", {
+          d: "M2.5 6.2L5 8.7L9.5 3.5",
+          stroke: "currentColor",
+          "stroke-width": "1.8",
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round"
+        })
+      );
+    }
+
+    function setupCombobox(config) {
+      const inputEl = document.getElementById(config.inputId);
+      const toggleEl = document.getElementById(config.toggleId);
+      const menuEl = document.getElementById(config.menuId);
+      const wrapperEl = inputEl.closest(".combobox");
+      const isCheckbox = config.selectionMode === "checkBox";
+      let isOpen = false;
+      let filterMode = false;
+      let showSelectedOnly = false;
+      let activeIndex = -1;
+      let renderedItems = [];
+
+      function getFilteredItems() {
+        const all = config.getItems() || [];
+        const base = (isCheckbox && showSelectedOnly && config.isSelected)
+          ? all.filter((item) => config.isSelected(item))
+          : all;
+        const q = filterMode ? inputEl.value.trim().toLowerCase() : "";
+        const maxItems = config.kind === "skill" ? 80 : 120;
+        if (!q) {
+          return { total: base.length, allCount: all.length, items: base.slice(0, maxItems) };
+        }
+        const prefix = [];
+        const substr = [];
+        for (const item of base) {
+          const label = String(item.label || "").toLowerCase();
+          const code = String(item.code || "").toLowerCase();
+          const stype = String(item.skillType || "").toLowerCase();
+          if (label.startsWith(q) || code.startsWith(q)) {
+            prefix.push(item);
+          } else if (label.includes(q) || code.includes(q) || stype.includes(q)) {
+            substr.push(item);
+          }
+        }
+        const matched = prefix.concat(substr);
+        return { total: matched.length, allCount: all.length, items: matched.slice(0, maxItems) };
+      }
+
+      function updateActiveVisual() {
+        const opts = menuEl.querySelectorAll('[role="option"]');
+        let activeId = "";
+        opts.forEach((opt, idx) => {
+          const active = idx === activeIndex;
+          opt.classList.toggle("is-active", active);
+          if (active) {
+            activeId = opt.id;
+            if (typeof opt.scrollIntoView === "function") {
+              opt.scrollIntoView({ block: "nearest" });
+            }
+          }
+        });
+        if (activeId) {
+          inputEl.setAttribute("aria-activedescendant", activeId);
+        } else {
+          inputEl.removeAttribute("aria-activedescendant");
+        }
+      }
+
+      function close() {
+        if (!isOpen) return;
+        isOpen = false;
+        showSelectedOnly = false;
+        activeIndex = -1;
+        if (wrapperEl) wrapperEl.classList.remove("is-open");
+        menuEl.setAttribute("aria-hidden", "true");
+        inputEl.setAttribute("aria-expanded", "false");
+        toggleEl.setAttribute("aria-expanded", "false");
+        inputEl.removeAttribute("aria-activedescendant");
+      }
+
+      function renderMenu() {
+        const prevScroll = menuEl.scrollTop;
+        clearNode(menuEl);
+        const { total, allCount, items } = getFilteredItems();
+        renderedItems = items;
+
+        const entityName = config.kind === "skill" ? ":ICTSkill" : ":ICTOccupation";
+        const selectedCount = (isCheckbox && config.getSelectedCount) ? config.getSelectedCount() : 0;
+        let metaText = "";
+        if (allCount === 0) {
+          metaText = `No ${entityName} metadata loaded from Neo4j yet`;
+        } else if (isCheckbox) {
+          metaText = showSelectedOnly
+            ? `${selectedCount} selected | Showing ${items.length} of ${total} checked`
+            : `${selectedCount} selected | Showing ${items.length} of ${total} ${entityName}`;
+        } else if (filterMode && inputEl.value.trim()) {
+          metaText = `Showing ${items.length} of ${total} matching ${entityName}`;
+        } else {
+          metaText = `Showing ${items.length} of ${allCount} ${entityName} - type to filter`;
+        }
+
+        const metaBar = el("div", { className: "combobox-meta-bar" },
+          el("span", { className: "combobox-meta" }, metaText)
+        );
+
+        if (isCheckbox && allCount > 0) {
+          metaBar.appendChild(
+            el("div", { className: "combobox-meta-actions" },
+              el("button", {
+                type: "button",
+                className: "combobox-mini-btn",
+                "aria-pressed": showSelectedOnly ? "true" : "false",
+                onMousedown: (ev) => {
+                  ev.preventDefault();
+                  ev.stopPropagation();
+                  showSelectedOnly = !showSelectedOnly;
+                  activeIndex = -1;
+                  renderMenu();
+                }
+              }, `Selected (${selectedCount})`),
+              el("button", {
+                type: "button",
+                className: "combobox-mini-btn combobox-mini-done",
+                onMousedown: (ev) => {
+                  ev.preventDefault();
+                  ev.stopPropagation();
+                  close();
+                }
+              }, "Done")
+            )
+          );
+        }
+        menuEl.appendChild(metaBar);
+
+        if (items.length === 0) {
+          menuEl.appendChild(
+            el("div", { className: "combobox-empty" },
+              allCount === 0
+                ? "Connect Neo4j and load ESCO data to populate suggestions."
+                : (showSelectedOnly ? "No skills checked yet. Turn off Selected filter to browse all ICT skills." : "No matching ESCO entries found.")
+            )
+          );
+          activeIndex = -1;
+          updateActiveVisual();
+          return;
+        }
+
+        const listEl = el("div", { className: "combobox-list" });
+        items.forEach((item, idx) => {
+          const selected = Boolean(config.isSelected && config.isSelected(item));
+          const optionId = `${config.menuId}-opt-${idx}`;
+          const classes = ["combobox-option"];
+          if (idx === activeIndex) classes.push("is-active");
+          if (isCheckbox && selected) classes.push("is-added");
+
+          const indicator = isCheckbox
+            ? el("span", { className: "combobox-check", "aria-hidden": "true" }, selected ? makeCheckSvg("") : null)
+            : (selected ? makeCheckSvg("combobox-single-check") : null);
+
+          const optNode = el("div", {
+            id: optionId,
+            role: "option",
+            className: classes.join(" "),
+            "aria-selected": selected ? "true" : "false",
+            onMousedown: (ev) => {
+              ev.preventDefault();
+              ev.stopPropagation();
+              selectItem(item, idx);
+            }
+          },
+            el("span", { className: "combobox-option-main" },
+              indicator,
+              el("span", { className: "combobox-option-label" }, item.label)
+            ),
+            el("span", { className: "combobox-option-meta" }, config.formatMeta(item, selected))
+          );
+          listEl.appendChild(optNode);
+        });
+        menuEl.appendChild(listEl);
+        menuEl.scrollTop = prevScroll;
+        updateActiveVisual();
+      }
+
+      function open(useFilter) {
+        closeAllComboboxes(config.inputId);
+        filterMode = useFilter;
+        isOpen = true;
+        activeIndex = -1;
+        if (wrapperEl) wrapperEl.classList.add("is-open");
+        menuEl.setAttribute("aria-hidden", "false");
+        inputEl.setAttribute("aria-expanded", "true");
+        toggleEl.setAttribute("aria-expanded", "true");
+        renderMenu();
+      }
+
+      function selectItem(item, idx) {
+        if (typeof idx === "number") activeIndex = idx;
+        if (isCheckbox && config.onToggle) {
+          config.onToggle(item);
+          renderMenu();
+        } else {
+          config.onSelect(item);
+          close();
+        }
+      }
+
+      toggleEl.addEventListener("mousedown", (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (isOpen) {
+          close();
+        } else {
+          inputEl.focus();
+          open(false);
+        }
+      });
+
+      inputEl.addEventListener("focus", () => {
+        if (isCheckbox) {
+          open(Boolean(inputEl.value.trim()));
+          return;
+        }
+        const current = inputEl.value.trim().toLowerCase();
+        const exact = (config.getItems() || []).some((it) => it.label.toLowerCase() === current);
+        open(!exact && Boolean(current));
+      });
+
+      inputEl.addEventListener("input", () => {
+        open(true);
+      });
+
+      inputEl.addEventListener("keydown", (ev) => {
+        if (ev.key === "ArrowDown") {
+          ev.preventDefault();
+          if (!isOpen) {
+            open(false);
+          }
+          if (renderedItems.length > 0) {
+            activeIndex = activeIndex < renderedItems.length - 1 ? activeIndex + 1 : 0;
+            updateActiveVisual();
+          }
+        } else if (ev.key === "ArrowUp") {
+          ev.preventDefault();
+          if (!isOpen) {
+            open(false);
+          }
+          if (renderedItems.length > 0) {
+            activeIndex = activeIndex > 0 ? activeIndex - 1 : renderedItems.length - 1;
+            updateActiveVisual();
+          }
+        } else if (ev.key === "Escape") {
+          if (isOpen) {
+            ev.preventDefault();
+            close();
+          }
+        } else if (ev.key === "Enter") {
+          if (isOpen && activeIndex >= 0 && renderedItems[activeIndex]) {
+            ev.preventDefault();
+            selectItem(renderedItems[activeIndex], activeIndex);
+            if (isCheckbox && inputEl.value.trim()) {
+              inputEl.value = "";
+              filterMode = false;
+              activeIndex = -1;
+              renderMenu();
+            }
+          } else if (isOpen && isCheckbox && inputEl.value.trim() && renderedItems.length > 0) {
+            ev.preventDefault();
+            const chosen = renderedItems[0];
+            if (config.onToggle) config.onToggle(chosen);
+            inputEl.value = "";
+            filterMode = false;
+            activeIndex = -1;
+            renderMenu();
+          } else if (config.onEnterClosed) {
+            ev.preventDefault();
+            close();
+            config.onEnterClosed();
+          }
+        } else if (ev.key === "Tab") {
+          close();
+        }
+      });
+
+      inputEl.addEventListener("blur", () => {
+        setTimeout(() => {
+          const active = document.activeElement;
+          if (active !== inputEl && active !== toggleEl && !menuEl.contains(active)) {
+            close();
+          }
+        }, 0);
+      });
+
+      const instance = { inputId: config.inputId, close, refresh: () => { if (isOpen) renderMenu(); } };
+      state.comboboxes.push(instance);
+      return instance;
     }
 
     function makeMetricBox(label, value) {
@@ -1284,84 +2295,128 @@
         )
       );
 
-      const filteredSkills = (data.skills || []).filter((r) => {
-        if (state.exploreFilter !== "all" && r.requirement !== state.exploreFilter) return false;
-        if (state.exploreSearch && !r.skill.toLowerCase().includes(state.exploreSearch.toLowerCase())) return false;
-        return true;
+      const allSkills = data.skills || [];
+      const skillsTitleEl = el("h2", { className: "section-title" });
+      const skillsToggleBtn = el("button", {
+        type: "button",
+        className: "btn-secondary btn-xs",
+        hidden: true,
+        onClick: () => {
+          state.exploreShowAll = !state.exploreShowAll;
+          updateExploreSkillsTable(true);
+        }
       });
-      const visibleSkills = state.exploreShowAll ? filteredSkills : filteredSkills.slice(0, 25);
+
+      const filterDefs = [
+        ["all", `All (${allSkills.length})`],
+        ["essential", `Essential (${s.essentialCount})`],
+        ["optional", `Optional (${s.optionalCount})`]
+      ];
+      const filterButtons = filterDefs.map(([val, label]) => {
+        const btn = el("button", {
+          type: "button",
+          className: "filter-btn",
+          "aria-pressed": state.exploreFilter === val ? "true" : "false",
+          onClick: () => {
+            state.exploreFilter = val;
+            updateExploreSkillsTable(true);
+          }
+        }, label);
+        return { val, btn };
+      });
+
+      const skillsSearchInput = el("input", {
+        id: "explore-skills-search",
+        type: "search",
+        value: state.exploreSearch,
+        placeholder: "Filter skills...",
+        "aria-label": "Filter required skills by name",
+        onInput: (ev) => {
+          state.exploreSearch = ev.target.value;
+          updateExploreSkillsTable(true);
+        }
+      });
+
+      const skillsTbody = el("tbody", null);
+      const skillsTableWrap = el("div", { className: "table-wrap" },
+        el("table", null,
+          el("thead", null,
+            el("tr", null,
+              el("th", null, "Skill"),
+              el("th", null, "Type"),
+              el("th", null, "Reuse Level"),
+              el("th", null, "Requirement"),
+              el("th", null, "Weight")
+            )
+          ),
+          skillsTbody
+        )
+      );
+
+      function updateExploreSkillsTable(preserveScroll = false) {
+        if (preserveScroll && !skillsTableWrap.style.minHeight) {
+          const lockH = Math.min(skillsTableWrap.offsetHeight, Math.max(240, window.innerHeight - 140));
+          if (lockH > 0) skillsTableWrap.style.minHeight = `${lockH}px`;
+        }
+
+        const q = state.exploreSearch.toLowerCase();
+        const filteredSkills = allSkills.filter((r) => {
+          if (state.exploreFilter !== "all" && r.requirement !== state.exploreFilter) return false;
+          if (q && !r.skill.toLowerCase().includes(q)) return false;
+          return true;
+        });
+        const visibleSkills = state.exploreShowAll ? filteredSkills : filteredSkills.slice(0, 25);
+
+        skillsTitleEl.textContent = `Required Competencies (${visibleSkills.length} of ${filteredSkills.length} shown)`;
+        if (filteredSkills.length > 25) {
+          skillsToggleBtn.removeAttribute("hidden");
+          skillsToggleBtn.textContent = state.exploreShowAll ? "Show top 25" : `Show all (${filteredSkills.length})`;
+        } else {
+          skillsToggleBtn.setAttribute("hidden", "");
+        }
+
+        filterButtons.forEach(({ val, btn }) => {
+          btn.setAttribute("aria-pressed", state.exploreFilter === val ? "true" : "false");
+        });
+
+        clearNode(skillsTbody);
+        if (visibleSkills.length > 0) {
+          visibleSkills.forEach((r) => {
+            skillsTbody.appendChild(
+              el("tr", null,
+                el("td", null, r.skill),
+                el("td", null, r.skillType),
+                el("td", null, r.reuseLevel || "-"),
+                el("td", null, makeRequirementBadge(r.requirement)),
+                el("td", null, Number(r.weight).toFixed(1))
+              )
+            );
+          });
+        } else {
+          skillsTbody.appendChild(
+            el("tr", null, el("td", { colSpan: 5, className: "muted-note" }, "No matching skills for the active filter."))
+          );
+        }
+
+        if (visibleSkills.length >= 25) {
+          skillsTableWrap.style.minHeight = "";
+        }
+      }
+
+      updateExploreSkillsTable(false);
 
       const skillsCard = el("div", { className: "card" },
         el("div", { className: "card-header" },
-          el("h2", { className: "section-title" }, `Required Competencies (${visibleSkills.length} of ${filteredSkills.length} shown)`),
-          filteredSkills.length > 25
-            ? el("button", {
-                type: "button",
-                className: "btn-secondary btn-xs",
-                onClick: () => {
-                  state.exploreShowAll = !state.exploreShowAll;
-                  renderExploreView();
-                }
-              }, state.exploreShowAll ? "Show top 25" : `Show all (${filteredSkills.length})`)
-            : null
+          skillsTitleEl,
+          skillsToggleBtn
         ),
         el("div", { className: "toolbar" },
           el("div", { className: "filter-group", role: "group", "aria-label": "Filter competencies by requirement" },
-            [
-              ["all", `All (${data.skills.length})`],
-              ["essential", `Essential (${s.essentialCount})`],
-              ["optional", `Optional (${s.optionalCount})`]
-            ].map(([val, label]) =>
-              el("button", {
-                type: "button",
-                className: "filter-btn",
-                "aria-pressed": state.exploreFilter === val ? "true" : "false",
-                onClick: () => {
-                  state.exploreFilter = val;
-                  renderExploreView();
-                }
-              }, label)
-            )
+            filterButtons.map((entry) => entry.btn)
           ),
-          el("div", { className: "field-compact" },
-            el("input", {
-              type: "search",
-              value: state.exploreSearch,
-              placeholder: "Filter skills...",
-              "aria-label": "Filter required skills by name",
-              onInput: (ev) => {
-                state.exploreSearch = ev.target.value;
-                renderExploreView();
-              }
-            })
-          )
+          el("div", { className: "field-compact" }, skillsSearchInput)
         ),
-        el("div", { className: "table-wrap" },
-          el("table", null,
-            el("thead", null,
-              el("tr", null,
-                el("th", null, "Skill"),
-                el("th", null, "Type"),
-                el("th", null, "Reuse Level"),
-                el("th", null, "Requirement"),
-                el("th", null, "Weight")
-              )
-            ),
-            el("tbody", null,
-              visibleSkills.length > 0
-                ? visibleSkills.map((r) =>
-                    el("tr", null,
-                      el("td", null, r.skill),
-                      el("td", null, r.skillType),
-                      el("td", null, r.reuseLevel || "-"),
-                      el("td", null, makeRequirementBadge(r.requirement)),
-                      el("td", null, Number(r.weight).toFixed(1))
-                    )
-                  )
-                : [el("tr", null, el("td", { colSpan: 5, className: "muted-note" }, "No matching skills for the active filter."))]
-            )
-          )
-        )
+        skillsTableWrap
       );
 
       out.appendChild(kpis);
@@ -1532,110 +2587,153 @@
       );
 
       const allItems = data.items || [];
-      const filteredItems = allItems.filter((r) => {
-        if (state.gapFilter === "missing-ess" && !(r.status === "MISSING" && r.requirement === "essential")) return false;
-        if (state.gapFilter === "missing-opt" && !(r.status === "MISSING" && r.requirement === "optional")) return false;
-        if (state.gapFilter === "owned" && r.status !== "OWNED") return false;
-        if (state.gapSearch && !r.skill.toLowerCase().includes(state.gapSearch.toLowerCase())) return false;
-        return true;
+      const gapTitleEl = el("h2", { className: "section-title" });
+      const gapToggleBtn = el("button", {
+        type: "button",
+        className: "btn-secondary btn-xs",
+        hidden: true,
+        onClick: () => {
+          state.gapShowAll = !state.gapShowAll;
+          updateGapTable(true);
+        }
       });
-      const visibleItems = state.gapShowAll ? filteredItems : filteredItems.slice(0, 30);
+
+      const gapFilterDefs = [
+        ["all", `All (${allItems.length})`],
+        ["missing-ess", `Missing Essential (${s.missingEssential})`],
+        ["missing-opt", `Missing Optional (${s.missingOptional})`],
+        ["owned", `Owned (${s.ownedCount})`]
+      ];
+      const gapFilterButtons = gapFilterDefs.map(([val, label]) => {
+        const btn = el("button", {
+          type: "button",
+          className: "filter-btn",
+          "aria-pressed": state.gapFilter === val ? "true" : "false",
+          onClick: () => {
+            state.gapFilter = val;
+            updateGapTable(true);
+          }
+        }, label);
+        return { val, btn };
+      });
+
+      const gapSearchInput = el("input", {
+        id: "gap-skills-search",
+        type: "search",
+        value: state.gapSearch,
+        placeholder: "Filter gap items...",
+        "aria-label": "Filter gap items by skill name",
+        onInput: (ev) => {
+          state.gapSearch = ev.target.value;
+          updateGapTable(true);
+        }
+      });
+
+      const gapTbody = el("tbody", null);
+      const gapTableWrap = el("div", { className: "table-wrap" },
+        el("table", null,
+          el("thead", null,
+            el("tr", null,
+              el("th", null, "Skill"),
+              el("th", null, "Requirement"),
+              el("th", null, "Status"),
+              el("th", null, "Related Skills (RELATED_SKILL)"),
+              el("th", null, "Simulate")
+            )
+          ),
+          gapTbody
+        )
+      );
+
+      function updateGapTable(preserveScroll = false) {
+        if (preserveScroll && !gapTableWrap.style.minHeight) {
+          const lockH = Math.min(gapTableWrap.offsetHeight, Math.max(240, window.innerHeight - 140));
+          if (lockH > 0) gapTableWrap.style.minHeight = `${lockH}px`;
+        }
+
+        const q = state.gapSearch.toLowerCase();
+        const filteredItems = allItems.filter((r) => {
+          if (state.gapFilter === "missing-ess" && !(r.status === "MISSING" && r.requirement === "essential")) return false;
+          if (state.gapFilter === "missing-opt" && !(r.status === "MISSING" && r.requirement === "optional")) return false;
+          if (state.gapFilter === "owned" && r.status !== "OWNED") return false;
+          if (q && !r.skill.toLowerCase().includes(q)) return false;
+          return true;
+        });
+        const visibleItems = state.gapShowAll ? filteredItems : filteredItems.slice(0, 30);
+
+        gapTitleEl.textContent = `Prioritized Skill Gap List (${visibleItems.length} of ${filteredItems.length} shown)`;
+        if (filteredItems.length > 30) {
+          gapToggleBtn.removeAttribute("hidden");
+          gapToggleBtn.textContent = state.gapShowAll ? "Show top 30" : `Show all (${filteredItems.length})`;
+        } else {
+          gapToggleBtn.setAttribute("hidden", "");
+        }
+
+        gapFilterButtons.forEach(({ val, btn }) => {
+          btn.setAttribute("aria-pressed", state.gapFilter === val ? "true" : "false");
+        });
+
+        clearNode(gapTbody);
+        if (visibleItems.length > 0) {
+          visibleItems.forEach((r) => {
+            const relNodes = (r.relatedSkills || []).length > 0
+              ? r.relatedSkills.map((rel) =>
+                  el("button", {
+                    type: "button",
+                    className: "chip-action",
+                    title: `Add "${rel}" to current skills`,
+                    onClick: () => addSkillToInput("gap-skills-input", "gap-chips", rel, runGap)
+                  }, `+ ${rel}`)
+                )
+              : [el("span", { className: "muted-note" }, "-")];
+
+            gapTbody.appendChild(
+              el("tr", null,
+                el("td", null, r.skill),
+                el("td", null, makeRequirementBadge(r.requirement)),
+                el("td", null,
+                  el("span", {
+                    className: `badge ${r.status === "OWNED" ? "badge-essential" : "badge-missing"}`
+                  }, r.status)
+                ),
+                el("td", null, relNodes),
+                el("td", null,
+                  r.status === "MISSING"
+                    ? el("button", {
+                        type: "button",
+                        className: "btn-ghost btn-xs",
+                        onClick: () => addSkillToInput("gap-skills-input", "gap-chips", r.skill, runGap)
+                      }, "+ Add")
+                    : el("span", { className: "muted-note" }, "Included")
+                )
+              )
+            );
+          });
+        } else {
+          gapTbody.appendChild(
+            el("tr", null, el("td", { colSpan: 5, className: "muted-note" }, "No items match the current filter."))
+          );
+        }
+
+        if (visibleItems.length >= 30) {
+          gapTableWrap.style.minHeight = "";
+        }
+      }
+
+      updateGapTable(false);
 
       const gapTableCard = el("div", { className: "card" },
         el("div", { className: "card-header" },
-          el("h2", { className: "section-title" }, `Prioritized Skill Gap List (${visibleItems.length} of ${filteredItems.length} shown)`),
-          filteredItems.length > 30
-            ? el("button", {
-                type: "button",
-                className: "btn-secondary btn-xs",
-                onClick: () => {
-                  state.gapShowAll = !state.gapShowAll;
-                  renderGapView();
-                }
-              }, state.gapShowAll ? "Show top 30" : `Show all (${filteredItems.length})`)
-            : null
+          gapTitleEl,
+          gapToggleBtn
         ),
         el("div", { className: "toolbar" },
           el("div", { className: "filter-group", role: "group", "aria-label": "Filter skill gap items" },
-            [
-              ["all", `All (${allItems.length})`],
-              ["missing-ess", `Missing Essential (${s.missingEssential})`],
-              ["missing-opt", `Missing Optional (${s.missingOptional})`],
-              ["owned", `Owned (${s.ownedCount})`]
-            ].map(([val, label]) =>
-              el("button", {
-                type: "button",
-                className: "filter-btn",
-                "aria-pressed": state.gapFilter === val ? "true" : "false",
-                onClick: () => {
-                  state.gapFilter = val;
-                  renderGapView();
-                }
-              }, label)
-            )
+            gapFilterButtons.map((entry) => entry.btn)
           ),
-          el("div", { className: "field-compact" },
-            el("input", {
-              type: "search",
-              value: state.gapSearch,
-              placeholder: "Filter gap items...",
-              "aria-label": "Filter gap items by skill name",
-              onInput: (ev) => {
-                state.gapSearch = ev.target.value;
-                renderGapView();
-              }
-            })
-          )
+          el("div", { className: "field-compact" }, gapSearchInput)
         ),
-        el("div", { className: "table-wrap" },
-          el("table", null,
-            el("thead", null,
-              el("tr", null,
-                el("th", null, "Skill"),
-                el("th", null, "Requirement"),
-                el("th", null, "Status"),
-                el("th", null, "Related Skills (RELATED_SKILL)"),
-                el("th", null, "Simulate")
-              )
-            ),
-            el("tbody", null,
-              visibleItems.length > 0
-                ? visibleItems.map((r) => {
-                    const relNodes = (r.relatedSkills || []).length > 0
-                      ? r.relatedSkills.map((rel) =>
-                          el("button", {
-                            type: "button",
-                            className: "chip-action",
-                            title: `Add "${rel}" to current skills`,
-                            onClick: () => addSkillToInput("gap-skills-input", "gap-chips", rel, runGap)
-                          }, `+ ${rel}`)
-                        )
-                      : [el("span", { className: "muted-note" }, "-")];
-
-                    return el("tr", null,
-                      el("td", null, r.skill),
-                      el("td", null, makeRequirementBadge(r.requirement)),
-                      el("td", null,
-                        el("span", {
-                          className: `badge ${r.status === "OWNED" ? "badge-essential" : "badge-missing"}`
-                        }, r.status)
-                      ),
-                      el("td", null, relNodes),
-                      el("td", null,
-                        r.status === "MISSING"
-                          ? el("button", {
-                              type: "button",
-                              className: "btn-ghost btn-xs",
-                              onClick: () => addSkillToInput("gap-skills-input", "gap-chips", r.skill, runGap)
-                            }, "+ Add")
-                          : el("span", { className: "muted-note" }, "Included")
-                      )
-                    );
-                  })
-                : [el("tr", null, el("td", { colSpan: 5, className: "muted-note" }, "No items match the current filter."))]
-            )
-          )
-        )
+        gapTableWrap
       );
 
       out.appendChild(kpis);
@@ -1906,29 +3004,144 @@
       runPath();
     });
 
+    document.addEventListener("mousedown", (ev) => {
+      if (!ev.target.closest || !ev.target.closest(".combobox")) {
+        closeAllComboboxes();
+      }
+    });
+
     document.getElementById("explore-btn").addEventListener("click", runExplore);
     document.getElementById("rec-btn").addEventListener("click", runRecommend);
     document.getElementById("gap-btn").addEventListener("click", runGap);
     document.getElementById("path-btn").addEventListener("click", runPath);
 
-    wireSkillPicker("rec-skills-input", "rec-picker-input", "rec-add-btn", "rec-clear-btn", "rec-chips", runRecommend);
-    wireSkillPicker("gap-skills-input", "gap-picker-input", "gap-add-btn", "gap-clear-btn", "gap-chips", runGap);
+    wireSkillPicker("rec-skills-input", "rec-picker-input", "rec-clear-btn", "rec-chips", "rec-token-box", runRecommend);
+    wireSkillPicker("gap-skills-input", "gap-picker-input", "gap-clear-btn", "gap-chips", "gap-token-box", runGap);
+
+    const occMetaFormatter = (item) => `ISCO ${item.code || "-"} | ${item.skillCount || 0} skills`;
+    const skillMetaFormatter = (selected) => (item) => `${item.skillType || "skill"} | ${item.occReach || 0} roles`;
+
+    setupCombobox({
+      inputId: "explore-input",
+      toggleId: "explore-input-toggle",
+      menuId: "explore-input-listbox",
+      kind: "occupation",
+      selectionMode: "one",
+      getItems: () => state.catalog.occupations,
+      formatMeta: occMetaFormatter,
+      isSelected: (item) => document.getElementById("explore-input").value.trim().toLowerCase() === item.label.toLowerCase(),
+      onSelect: (item) => {
+        document.getElementById("explore-input").value = item.label;
+        runExplore();
+      },
+      onEnterClosed: runExplore
+    });
+
+    setupCombobox({
+      inputId: "gap-occ-input",
+      toggleId: "gap-occ-input-toggle",
+      menuId: "gap-occ-input-listbox",
+      kind: "occupation",
+      selectionMode: "one",
+      getItems: () => state.catalog.occupations,
+      formatMeta: occMetaFormatter,
+      isSelected: (item) => document.getElementById("gap-occ-input").value.trim().toLowerCase() === item.label.toLowerCase(),
+      onSelect: (item) => {
+        document.getElementById("gap-occ-input").value = item.label;
+        runGap();
+      },
+      onEnterClosed: runGap
+    });
+
+    setupCombobox({
+      inputId: "path-from-input",
+      toggleId: "path-from-input-toggle",
+      menuId: "path-from-input-listbox",
+      kind: "occupation",
+      selectionMode: "one",
+      getItems: () => state.catalog.occupations,
+      formatMeta: occMetaFormatter,
+      isSelected: (item) => document.getElementById("path-from-input").value.trim().toLowerCase() === item.label.toLowerCase(),
+      onSelect: (item) => {
+        document.getElementById("path-from-input").value = item.label;
+        if (item.label.toLowerCase() !== document.getElementById("path-to-input").value.trim().toLowerCase()) {
+          runPath();
+        }
+      },
+      onEnterClosed: runPath
+    });
+
+    setupCombobox({
+      inputId: "path-to-input",
+      toggleId: "path-to-input-toggle",
+      menuId: "path-to-input-listbox",
+      kind: "occupation",
+      selectionMode: "one",
+      getItems: () => state.catalog.occupations,
+      formatMeta: occMetaFormatter,
+      isSelected: (item) => document.getElementById("path-to-input").value.trim().toLowerCase() === item.label.toLowerCase(),
+      onSelect: (item) => {
+        document.getElementById("path-to-input").value = item.label;
+        if (item.label.toLowerCase() !== document.getElementById("path-from-input").value.trim().toLowerCase()) {
+          runPath();
+        }
+      },
+      onEnterClosed: runPath
+    });
+
+    const isRecSkillAdded = (item) => parseSkills(document.getElementById("rec-skills-input").value).includes(item.label);
+    setupCombobox({
+      inputId: "rec-picker-input",
+      toggleId: "rec-picker-input-toggle",
+      menuId: "rec-picker-input-listbox",
+      kind: "skill",
+      selectionMode: "checkBox",
+      getItems: () => state.catalog.skills,
+      getSelectedCount: () => parseSkills(document.getElementById("rec-skills-input").value).length,
+      formatMeta: (item) => skillMetaFormatter(isRecSkillAdded)(item),
+      isSelected: isRecSkillAdded,
+      onToggle: (item) => {
+        toggleSkillInInput("rec-skills-input", "rec-chips", item.label, runRecommend);
+      }
+    });
+
+    const isGapSkillAdded = (item) => parseSkills(document.getElementById("gap-skills-input").value).includes(item.label);
+    setupCombobox({
+      inputId: "gap-picker-input",
+      toggleId: "gap-picker-input-toggle",
+      menuId: "gap-picker-input-listbox",
+      kind: "skill",
+      selectionMode: "checkBox",
+      getItems: () => state.catalog.skills,
+      getSelectedCount: () => parseSkills(document.getElementById("gap-skills-input").value).length,
+      formatMeta: (item) => skillMetaFormatter(isGapSkillAdded)(item),
+      isSelected: isGapSkillAdded,
+      onToggle: (item) => {
+        toggleSkillInInput("gap-skills-input", "gap-chips", item.label, runGap);
+      }
+    });
 
     async function loadInit() {
       const pill = document.getElementById("health-pill");
       const healthText = document.getElementById("health-text");
       try {
-        const health = await apiGet("/api/health");
+        const [health, meta] = await Promise.all([apiGet("/api/health"), apiGet("/api/metadata")]);
         pill.classList.remove("is-error");
         pill.classList.add("is-online");
         healthText.textContent = `Neo4j online: ${health.occ} occupations (${health.ictOcc} ICT, ${health.ictSkill} ICT skills)`;
-        const meta = await apiGet("/api/metadata");
+        state.catalog.occupations = Array.isArray(meta.occupations) ? meta.occupations : [];
+        state.catalog.skills = Array.isArray(meta.skills) ? meta.skills : [];
         const occList = document.getElementById("occ-options");
         const skillList = document.getElementById("skill-options");
         clearNode(occList);
         clearNode(skillList);
-        meta.occupations.forEach((o) => occList.appendChild(el("option", { value: o.label })));
-        meta.skills.forEach((s) => skillList.appendChild(el("option", { value: s.label })));
+        state.catalog.occupations.forEach((o) => occList.appendChild(el("option", { value: o.label })));
+        state.catalog.skills.forEach((s) => skillList.appendChild(el("option", { value: s.label })));
+        renderPopularRow("rec-skills-input");
+        renderPopularRow("gap-skills-input");
+        syncSkillChips("rec-skills-input", "rec-chips", runRecommend);
+        syncSkillChips("gap-skills-input", "gap-chips", runGap);
+        state.comboboxes.forEach((cb) => cb.refresh());
       } catch (err) {
         pill.classList.remove("is-online");
         pill.classList.add("is-error");
