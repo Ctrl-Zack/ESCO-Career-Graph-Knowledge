@@ -5,65 +5,112 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" href="data:," />
   <title>ESCO Career Knowledge Graph Explorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Inter:wght@400;500;600&display=swap" />
   <style>
     :root {
-      --bg: #fafafa;
-      --surface: #ffffff;
-      --surface-muted: #f4f4f5;
-      --border: #e4e4e7;
-      --ink: #111827;
-      --muted: #52525b;
-      --accent: #2563eb;
-      --accent-soft: #eff6ff;
-      --essential: #059669;
-      --essential-soft: #ecfdf5;
-      --missing: #b45309;
-      --missing-soft: #fffbeb;
-      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-      --radius: 10px;
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-muted: #F1F5F9;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --ink: #0F172A;
+      --muted: #475569;
+      --accent: #0F766E;
+      --accent-hover: #115E59;
+      --accent-soft: #F0FDFA;
+      --accent-border: #99F6E4;
+      --essential: #047857;
+      --essential-soft: #ECFDF5;
+      --essential-border: #A7F3D0;
+      --missing: #B45309;
+      --missing-soft: #FFFBEB;
+      --missing-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+      --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --r-badge: 4px;
+      --r-ctrl: 6px;
+      --r-card: 8px;
+      --r-pill: 999px;
+      --ease: cubic-bezier(0.23, 1, 0.32, 1);
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
+    }
+
+    html {
+      overflow-x: hidden;
     }
 
     body {
       margin: 0;
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: var(--font-body);
       background: var(--bg);
       color: var(--ink);
-      line-height: 1.5;
+      line-height: 1.55;
+      font-size: 15px;
       -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
 
-    .shell {
-      max-width: 1120px;
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Full-bleed header and navigation */
+    .site-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      width: 100%;
+    }
+
+    .header-inner {
+      max-width: 1200px;
       margin: 0 auto;
-      padding: 28px 20px 56px;
-    }
-
-    header {
+      padding: 20px 24px 16px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      align-items: flex-end;
+      align-items: center;
       gap: 16px;
-      margin-bottom: 24px;
-      padding-bottom: 18px;
-      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-block {
+      max-width: 68ch;
+    }
+
+    .eyebrow {
+      margin: 0 0 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
     }
 
     h1 {
       margin: 0 0 4px;
-      font-size: 1.45rem;
-      font-weight: 650;
+      font-family: var(--font-display);
+      font-size: clamp(1.35rem, 2.2vw, 1.7rem);
+      font-weight: 700;
       letter-spacing: -0.02em;
+      color: var(--ink);
+      line-height: 1.2;
     }
 
     .subtitle {
       margin: 0;
       color: var(--muted);
-      font-size: 0.92rem;
+      font-size: 0.9rem;
+      max-width: 65ch;
     }
 
     .status-pill {
@@ -71,72 +118,91 @@
       align-items: center;
       gap: 8px;
       padding: 6px 12px;
-      border-radius: 999px;
-      background: var(--surface);
+      border-radius: var(--r-pill);
+      background: var(--surface-muted);
       border: 1px solid var(--border);
       font-size: 0.82rem;
-      color: var(--muted);
+      font-weight: 500;
+      color: var(--ink);
       font-variant-numeric: tabular-nums;
     }
 
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--essential);
+    .status-pill.is-online {
+      background: var(--essential-soft);
+      border-color: var(--essential-border);
+      color: var(--essential);
+    }
+
+    .status-pill.is-error {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+
+    .status-icon {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    .nav-shell {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      width: 100%;
+    }
+
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
     }
 
     .tabs {
-      display: inline-flex;
+      display: flex;
       gap: 4px;
-      padding: 4px;
-      background: var(--surface-muted);
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      margin-bottom: 20px;
-      flex-wrap: wrap;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      padding: 8px 0;
     }
 
     .tab-btn {
-      border: 0;
+      border: 1px solid transparent;
       background: transparent;
       color: var(--muted);
       font: inherit;
       font-size: 0.88rem;
-      font-weight: 550;
+      font-weight: 500;
       padding: 8px 14px;
-      border-radius: 7px;
+      border-radius: var(--r-ctrl);
       cursor: pointer;
-      transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), transform 140ms var(--ease-out);
+      white-space: nowrap;
+      transition: background-color 120ms var(--ease), color 120ms var(--ease), border-color 120ms var(--ease);
     }
 
-    .tab-btn:active {
-      transform: scale(0.97);
+    .tab-btn:hover:not([aria-selected="true"]) {
+      color: var(--ink);
+      background: var(--surface-muted);
     }
 
     .tab-btn[aria-selected="true"] {
-      background: var(--surface);
-      color: var(--ink);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+      background: var(--accent);
+      color: #FFFFFF;
+      font-weight: 600;
     }
 
-    @media (hover: hover) and (pointer: fine) {
-      .tab-btn:hover:not([aria-selected="true"]) {
-        color: var(--ink);
-      }
-      .btn-primary:hover {
-        background: #1d4ed8;
-      }
-      .chip-btn:hover {
-        border-color: #a1a1aa;
-      }
+    .main-shell {
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 24px 48px;
+      flex: 1;
     }
 
     .panel {
       display: none;
       opacity: 0;
-      transform: translateY(6px);
-      transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+      transform: translateY(4px);
+      transition: opacity 180ms var(--ease), transform 180ms var(--ease);
     }
 
     .panel.active {
@@ -145,21 +211,40 @@
       transform: translateY(0);
     }
 
-    @starting-style {
-      .panel.active {
-        opacity: 0;
-        transform: translateY(6px);
-      }
-    }
-
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-radius: var(--r-card);
       padding: 18px 20px;
       margin-bottom: 16px;
     }
 
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+
+    .muted-note {
+      margin: 4px 0 0;
+      font-size: 0.84rem;
+      color: var(--muted);
+      max-width: 65ch;
+    }
+
+    /* Controls & forms */
     .controls {
       display: flex;
       flex-wrap: wrap;
@@ -172,6 +257,11 @@
       flex-direction: column;
       gap: 6px;
       flex: 1 1 240px;
+      min-width: 0;
+    }
+
+    .field-compact {
+      flex: 0 1 220px;
     }
 
     label {
@@ -180,65 +270,228 @@
       color: var(--muted);
     }
 
-    input, select {
+    input[type="text"],
+    input[type="search"],
+    input:not([type]) {
+      width: 100%;
+      min-width: 0;
       font: inherit;
       font-size: 0.9rem;
-      padding: 9px 11px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
+      padding: 8px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-ctrl);
       background: var(--surface);
       color: var(--ink);
-      outline: none;
-      transition: border-color 150ms var(--ease-out);
+      transition: border-color 120ms var(--ease), box-shadow 120ms var(--ease);
     }
 
-    input:focus, select:focus {
+    input:focus-visible {
       border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    .btn-primary,
+    .btn-secondary,
+    .btn-ghost {
+      font: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 9px 15px;
+      border-radius: var(--r-ctrl);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background-color 120ms var(--ease), border-color 120ms var(--ease), color 120ms var(--ease);
     }
 
     .btn-primary {
-      font: inherit;
-      font-size: 0.88rem;
-      font-weight: 600;
-      padding: 9px 16px;
-      border-radius: 8px;
-      border: 0;
+      border: 1px solid var(--accent);
       background: var(--accent);
-      color: #ffffff;
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .btn-secondary {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-muted);
+      border-color: var(--muted);
+    }
+
+    .btn-ghost {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--accent);
+      padding: 5px 9px;
+      font-size: 0.8rem;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+
+    .btn-xs {
+      padding: 4px 8px;
+      font-size: 0.77rem;
+      border-radius: var(--r-ctrl);
+    }
+
+    .presets-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .presets-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+
+    .preset-btn {
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: var(--r-ctrl);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-muted);
+      color: var(--ink);
       cursor: pointer;
-      transition: background-color 160ms var(--ease-out), transform 140ms var(--ease-out);
+      transition: background-color 120ms var(--ease), border-color 120ms var(--ease);
     }
 
-    .btn-primary:active {
-      transform: scale(0.97);
+    .preset-btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
     }
 
-    .presets {
+    /* Skill tag picker */
+    .picker-box {
+      margin-top: 12px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--r-card);
+      background: var(--bg);
+    }
+
+    .picker-controls {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-top: 12px;
+      align-items: flex-end;
     }
 
-    .chip-btn {
-      font: inherit;
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+      min-height: 28px;
+      align-items: center;
+    }
+
+    .skill-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px 3px 10px;
+      border-radius: var(--r-pill);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
       font-size: 0.8rem;
-      padding: 5px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .chip-remove {
+      border: 0;
+      background: transparent;
+      color: var(--accent);
+      font: inherit;
+      font-weight: 700;
+      line-height: 1;
+      padding: 2px 4px;
+      border-radius: var(--r-pill);
       cursor: pointer;
-      transition: border-color 150ms var(--ease-out), transform 140ms var(--ease-out);
     }
 
-    .chip-btn:active {
-      transform: scale(0.97);
+    .chip-remove:hover {
+      background: var(--accent);
+      color: #FFFFFF;
     }
 
+    .chip-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      margin: 2px 4px 2px 0;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-muted);
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.77rem;
+      cursor: pointer;
+      transition: background-color 120ms var(--ease), border-color 120ms var(--ease);
+    }
+
+    .chip-action:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Alert banners */
+    .alert {
+      padding: 10px 14px;
+      border-radius: var(--r-card);
+      font-size: 0.86rem;
+      font-weight: 500;
+      margin-top: 12px;
+      border: 1px solid transparent;
+    }
+
+    .alert-error {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+
+    .alert-info {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--ink);
+    }
+
+    /* Asymmetric grids & KPI cards */
     .metrics-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
       gap: 12px;
       margin-bottom: 16px;
     }
@@ -246,67 +499,211 @@
     .metric-box {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-radius: var(--r-card);
       padding: 14px 16px;
     }
 
     .metric-label {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
+      font-weight: 600;
       color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
       margin-bottom: 4px;
     }
 
     .metric-value {
-      font-size: 1.35rem;
-      font-weight: 650;
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 700;
       font-variant-numeric: tabular-nums;
       letter-spacing: -0.02em;
+      color: var(--ink);
+      overflow-wrap: anywhere;
     }
 
-    .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.75rem;
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+      margin-bottom: 16px;
+    }
+
+    .split-grid > .card {
+      margin-bottom: 0;
+    }
+
+    /* Coverage comparison bars */
+    .bar-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.83rem;
       font-weight: 600;
       font-variant-numeric: tabular-nums;
     }
 
+    .bar-track {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-muted);
+      border-radius: var(--r-pill);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: var(--r-pill);
+    }
+
+    .bar-fill-secondary {
+      background: #475569;
+    }
+
+    .inline-bar-cell {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 110px;
+    }
+
+    .inline-bar-track {
+      flex: 1;
+      height: 6px;
+      background: var(--surface-muted);
+      border-radius: var(--r-pill);
+      overflow: hidden;
+      min-width: 44px;
+    }
+
+    .inline-bar-fill {
+      height: 100%;
+      background: var(--accent);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: var(--r-badge);
+      font-size: 0.74rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
     .badge-essential {
       background: var(--essential-soft);
+      border-color: var(--essential-border);
       color: var(--essential);
     }
 
     .badge-optional {
       background: var(--surface-muted);
+      border-color: var(--border);
       color: var(--muted);
     }
 
     .badge-missing {
       background: var(--missing-soft);
+      border-color: var(--missing-border);
       color: var(--missing);
+    }
+
+    /* Filter toolbar & tables */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .filter-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: var(--surface-muted);
+      padding: 3px;
+      border-radius: var(--r-ctrl);
+      border: 1px solid var(--border);
+    }
+
+    .filter-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .filter-btn[aria-pressed="true"] {
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.87rem;
+      font-size: 0.86rem;
       font-variant-numeric: tabular-nums;
     }
 
     th, td {
       text-align: left;
-      padding: 9px 10px;
+      padding: 10px 10px;
       border-bottom: 1px solid var(--border);
       vertical-align: top;
     }
 
     th {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
       color: var(--muted);
+      background: var(--bg);
     }
 
+    tbody tr:hover {
+      background: var(--bg);
+    }
+
+    .action-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Taxonomy & path chains */
     .chain {
       display: flex;
       flex-wrap: wrap;
@@ -316,121 +713,246 @@
     }
 
     .chain-node {
-      padding: 4px 10px;
+      padding: 5px 10px;
       background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
       color: var(--accent);
-      border-radius: 6px;
-      font-weight: 550;
+      border-radius: var(--r-ctrl);
+      font-weight: 600;
+    }
+
+    .chain-arrow {
+      color: var(--muted);
+      font-weight: 600;
     }
 
     .svg-wrap {
       width: 100%;
       overflow-x: auto;
-      padding: 8px 0;
+      padding: 6px 0;
     }
 
-    .empty-note {
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.8rem;
       color: var(--muted);
-      font-size: 0.9rem;
+      margin-bottom: 8px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      border: 1.5px solid transparent;
+    }
+
+    .site-footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 16px 24px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px 24px;
+    }
+
+    @media (max-width: 820px) {
+      .split-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .header-inner,
+      .nav-inner,
+      .main-shell,
+      .site-footer {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+      .card {
+        padding: 14px;
+      }
+      .field-compact {
+        flex: 1 1 100%;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .panel, .tab-btn, .btn-primary, .chip-btn {
-        transition: opacity 150ms ease, background-color 150ms ease, border-color 150ms ease;
+      .panel,
+      .tab-btn,
+      .btn-primary,
+      .btn-secondary,
+      .btn-ghost,
+      .preset-btn,
+      .chip-action,
+      input {
+        transition: none !important;
         transform: none !important;
       }
     }
   </style>
 </head>
 <body>
-  <div class="shell">
-    <header>
-      <div>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-block">
+        <p class="eyebrow">ESCO v1.2.1 + Neo4j Graph Data Science</p>
         <h1>ESCO Career Knowledge Graph Explorer</h1>
-        <p class="subtitle">Live Neo4j Cypher and Graph Data Science interface for ICT careers (ISCO 25xx and 35xx)</p>
+        <p class="subtitle">Explore ICT career profiles, rank weighted skill matches, audit missing competencies, and trace transition paths across ISCO 25xx and 35xx.</p>
       </div>
-      <div class="status-pill" id="health-pill">
-        <span class="dot"></span>
+      <div class="status-pill" id="health-pill" role="status" aria-live="polite">
+        <svg class="status-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.75" />
+          <circle cx="8" cy="8" r="2.5" fill="currentColor" />
+        </svg>
         <span id="health-text">Connecting to Neo4j...</span>
       </div>
-    </header>
-
-    <div class="tabs" role="tablist" aria-label="Explorer views">
-      <button class="tab-btn" role="tab" aria-selected="true" data-tab="explore">Career Exploration</button>
-      <button class="tab-btn" role="tab" aria-selected="false" data-tab="recommend">Recommendation</button>
-      <button class="tab-btn" role="tab" aria-selected="false" data-tab="gap">Skill Gap</button>
-      <button class="tab-btn" role="tab" aria-selected="false" data-tab="path">Career Path</button>
     </div>
+  </header>
 
-    <datalist id="occ-options"></datalist>
-    <datalist id="skill-options"></datalist>
+  <nav class="nav-shell" aria-label="Explorer views">
+    <div class="nav-inner">
+      <div class="tabs" role="tablist" aria-label="Knowledge graph modules">
+        <button type="button" class="tab-btn" id="tab-btn-explore" role="tab" aria-selected="true" aria-controls="tab-explore" data-tab="explore">Career Exploration</button>
+        <button type="button" class="tab-btn" id="tab-btn-recommend" role="tab" aria-selected="false" aria-controls="tab-recommend" data-tab="recommend" tabindex="-1">Recommendation</button>
+        <button type="button" class="tab-btn" id="tab-btn-gap" role="tab" aria-selected="false" aria-controls="tab-gap" data-tab="gap" tabindex="-1">Skill Gap</button>
+        <button type="button" class="tab-btn" id="tab-btn-path" role="tab" aria-selected="false" aria-controls="tab-path" data-tab="path" tabindex="-1">Career Path</button>
+      </div>
+    </div>
+  </nav>
 
-    <section id="tab-explore" class="panel active" role="tabpanel">
+  <datalist id="occ-options"></datalist>
+  <datalist id="skill-options"></datalist>
+
+  <main class="main-shell">
+    <!-- TAB 1: CAREER EXPLORATION -->
+    <section id="tab-explore" class="panel active" role="tabpanel" aria-labelledby="tab-btn-explore">
       <div class="card">
         <div class="controls">
           <div class="field">
-            <label for="explore-input">Target ICT occupation</label>
-            <input id="explore-input" list="occ-options" value="software developer" />
+            <label for="explore-input">Target ICT occupation (ISCO 25xx / 35xx)</label>
+            <input id="explore-input" list="occ-options" value="software developer" autocomplete="off" />
           </div>
-          <button class="btn-primary" id="explore-btn">Inspect profile</button>
+          <button type="button" class="btn-primary" id="explore-btn">Inspect profile</button>
         </div>
+        <div id="explore-alert"></div>
       </div>
-      <div id="explore-output"></div>
+      <div id="explore-output" aria-live="polite"></div>
     </section>
 
-    <section id="tab-recommend" class="panel" role="tabpanel">
+    <!-- TAB 2: CAREER RECOMMENDATION -->
+    <section id="tab-recommend" class="panel" role="tabpanel" aria-labelledby="tab-btn-recommend" hidden>
       <div class="card">
         <div class="controls">
           <div class="field">
             <label for="rec-skills-input">User skills (comma-separated exact ESCO labels)</label>
             <input id="rec-skills-input" value="computer programming, SQL, Python (computer programming), ICT debugging tools, use software design patterns" />
           </div>
-          <button class="btn-primary" id="rec-btn">Rank careers</button>
+          <button type="button" class="btn-primary" id="rec-btn">Rank careers</button>
         </div>
-        <div class="presets">
-          <button class="chip-btn" data-preset="se">Preset: Software Engineering</button>
-          <button class="chip-btn" data-preset="web">Preset: Web Development</button>
-          <button class="chip-btn" data-preset="data">Preset: Data Science</button>
-          <button class="chip-btn" data-preset="cyber">Preset: Cyber Security</button>
+        <div class="picker-box">
+          <div class="picker-controls">
+            <div class="field">
+              <label for="rec-picker-input">Add ICT skill from ESCO catalog</label>
+              <input id="rec-picker-input" list="skill-options" placeholder="Type to search 1,158 ICT skills..." autocomplete="off" />
+            </div>
+            <button type="button" class="btn-secondary" id="rec-add-btn">Add skill</button>
+            <button type="button" class="btn-secondary" id="rec-clear-btn">Clear</button>
+          </div>
+          <div class="chip-list" id="rec-chips" aria-label="Selected recommendation skills"></div>
         </div>
+        <div class="presets-row">
+          <span class="presets-label">Student presets:</span>
+          <button type="button" class="preset-btn" data-preset-target="recommend" data-preset="se">Software Engineering</button>
+          <button type="button" class="preset-btn" data-preset-target="recommend" data-preset="web">Web Development</button>
+          <button type="button" class="preset-btn" data-preset-target="recommend" data-preset="data">Data Science</button>
+          <button type="button" class="preset-btn" data-preset-target="recommend" data-preset="cyber">Cyber Security</button>
+        </div>
+        <div id="rec-alert"></div>
       </div>
-      <div id="rec-output"></div>
+      <div id="rec-output" aria-live="polite"></div>
     </section>
 
-    <section id="tab-gap" class="panel" role="tabpanel">
+    <!-- TAB 3: SKILL GAP ANALYSIS -->
+    <section id="tab-gap" class="panel" role="tabpanel" aria-labelledby="tab-btn-gap" hidden>
       <div class="card">
         <div class="controls">
-          <div class="field">
+          <div class="field field-compact">
             <label for="gap-occ-input">Target ICT occupation</label>
-            <input id="gap-occ-input" list="occ-options" value="software developer" />
+            <input id="gap-occ-input" list="occ-options" value="software developer" autocomplete="off" />
           </div>
           <div class="field">
-            <label for="gap-skills-input">Current skills (comma-separated)</label>
+            <label for="gap-skills-input">Current skills (comma-separated exact ESCO labels)</label>
             <input id="gap-skills-input" value="computer programming, SQL, Python (computer programming), ICT debugging tools, use software design patterns" />
           </div>
-          <button class="btn-primary" id="gap-btn">Analyze gap</button>
+          <button type="button" class="btn-primary" id="gap-btn">Analyze gap</button>
         </div>
+        <div class="picker-box">
+          <div class="picker-controls">
+            <div class="field">
+              <label for="gap-picker-input">Add current skill from ESCO catalog</label>
+              <input id="gap-picker-input" list="skill-options" placeholder="Type to search 1,158 ICT skills..." autocomplete="off" />
+            </div>
+            <button type="button" class="btn-secondary" id="gap-add-btn">Add skill</button>
+            <button type="button" class="btn-secondary" id="gap-clear-btn">Clear</button>
+          </div>
+          <div class="chip-list" id="gap-chips" aria-label="Selected current skills"></div>
+        </div>
+        <div class="presets-row">
+          <span class="presets-label">Student presets:</span>
+          <button type="button" class="preset-btn" data-preset-target="gap" data-preset="se">Software Engineering</button>
+          <button type="button" class="preset-btn" data-preset-target="gap" data-preset="web">Web Development</button>
+          <button type="button" class="preset-btn" data-preset-target="gap" data-preset="data">Data Science</button>
+          <button type="button" class="preset-btn" data-preset-target="gap" data-preset="cyber">Cyber Security</button>
+        </div>
+        <div id="gap-alert"></div>
       </div>
-      <div id="gap-output"></div>
+      <div id="gap-output" aria-live="polite"></div>
     </section>
 
-    <section id="tab-path" class="panel" role="tabpanel">
+    <!-- TAB 4: CAREER PATH -->
+    <section id="tab-path" class="panel" role="tabpanel" aria-labelledby="tab-btn-path" hidden>
       <div class="card">
         <div class="controls">
           <div class="field">
             <label for="path-from-input">Origin occupation</label>
-            <input id="path-from-input" list="occ-options" value="ICT network engineer" />
+            <input id="path-from-input" list="occ-options" value="ICT network engineer" autocomplete="off" />
           </div>
+          <button type="button" class="btn-secondary" id="path-swap-btn" aria-label="Swap origin and destination occupations">Swap</button>
           <div class="field">
             <label for="path-to-input">Destination occupation</label>
-            <input id="path-to-input" list="occ-options" value="cyber incident responder" />
+            <input id="path-to-input" list="occ-options" value="cyber incident responder" autocomplete="off" />
           </div>
-          <button class="btn-primary" id="path-btn">Trace path</button>
+          <button type="button" class="btn-primary" id="path-btn">Trace path</button>
         </div>
+        <div id="path-alert"></div>
       </div>
-      <div id="path-output"></div>
+      <div id="path-output" aria-live="polite"></div>
     </section>
-  </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Dataset: ESCO v1.2.1 (3,039 occupations, 13,939 skills; ICT focus ISCO 25xx and 35xx).</span>
+      <span>Coverage and path metrics reflect taxonomy structure (essential weight 1.0, optional 0.5), not formal job-market prerequisites.</span>
+    </div>
+  </footer>
 
   <script>
     const PRESETS = {
@@ -440,16 +962,103 @@
       cyber: "cyber security, ICT network security risks, implement a firewall, computer forensics, ICT encryption, information security strategy"
     };
 
-    function escapeHtml(text) {
-      return String(text)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+    const state = {
+      exploreData: null,
+      exploreFilter: "all",
+      exploreSearch: "",
+      exploreShowAll: false,
+      gapData: null,
+      gapFilter: "all",
+      gapSearch: "",
+      gapShowAll: false
+    };
+
+    function el(tag, attrs, ...children) {
+      const node = document.createElement(tag);
+      if (attrs) {
+        for (const [k, v] of Object.entries(attrs)) {
+          if (v === null || v === undefined || v === false) continue;
+          if (k === "className") {
+            node.className = v;
+          } else if (k === "textContent") {
+            node.textContent = String(v);
+          } else if (k.startsWith("on") && typeof v === "function") {
+            node.addEventListener(k.slice(2).toLowerCase(), v);
+          } else if (k === "dataset" && typeof v === "object") {
+            for (const [dk, dv] of Object.entries(v)) {
+              node.dataset[dk] = String(dv);
+            }
+          } else if (v === true) {
+            node.setAttribute(k, "");
+          } else {
+            node.setAttribute(k, String(v));
+          }
+        }
+      }
+      for (const child of children) {
+        if (child === null || child === undefined || child === false) continue;
+        if (Array.isArray(child)) {
+          child.forEach((c) => {
+            if (c !== null && c !== undefined && c !== false) {
+              node.appendChild(c instanceof Node ? c : document.createTextNode(String(c)));
+            }
+          });
+        } else {
+          node.appendChild(child instanceof Node ? child : document.createTextNode(String(child)));
+        }
+      }
+      return node;
+    }
+
+    function svgEl(tag, attrs, ...children) {
+      const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      if (attrs) {
+        for (const [k, v] of Object.entries(attrs)) {
+          if (v !== null && v !== undefined) node.setAttribute(k, String(v));
+        }
+      }
+      for (const child of children) {
+        if (child !== null && child !== undefined && child !== false) {
+          node.appendChild(child instanceof Node ? child : document.createTextNode(String(child)));
+        }
+      }
+      return node;
+    }
+
+    function clearNode(node) {
+      node.replaceChildren();
     }
 
     function parseSkills(raw) {
-      return raw.split(",").map((s) => s.trim()).filter(Boolean);
+      const seen = new Set();
+      const result = [];
+      for (const part of String(raw || "").split(",")) {
+        const trimmed = part.trim();
+        if (trimmed && !seen.has(trimmed)) {
+          seen.add(trimmed);
+          result.push(trimmed);
+        }
+      }
+      return result;
+    }
+
+    function showAlert(containerId, message, kind = "error") {
+      const box = document.getElementById(containerId);
+      clearNode(box);
+      if (!message) return;
+      box.appendChild(
+        el("div", {
+          className: `alert ${kind === "info" ? "alert-info" : "alert-error"}`,
+          role: kind === "error" ? "alert" : "status"
+        }, message)
+      );
+    }
+
+    function setBusy(btnId, busy, busyLabel, idleLabel) {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      btn.disabled = busy;
+      btn.textContent = busy ? busyLabel : idleLabel;
     }
 
     async function apiGet(url) {
@@ -470,217 +1079,862 @@
       return data;
     }
 
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach((b) => b.setAttribute("aria-selected", "false"));
-        btn.setAttribute("aria-selected", "true");
-        const target = btn.dataset.tab;
-        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
-        document.getElementById(`tab-${target}`).classList.add("active");
+    function switchTab(target) {
+      const buttons = Array.from(document.querySelectorAll(".tab-btn"));
+      buttons.forEach((btn) => {
+        const active = btn.dataset.tab === target;
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+        btn.setAttribute("tabindex", active ? "0" : "-1");
+      });
+      document.querySelectorAll(".panel").forEach((panel) => {
+        const active = panel.id === `tab-${target}`;
+        panel.classList.toggle("active", active);
+        if (active) {
+          panel.removeAttribute("hidden");
+        } else {
+          panel.setAttribute("hidden", "");
+        }
+      });
+    }
+
+    const tabButtons = Array.from(document.querySelectorAll(".tab-btn"));
+    tabButtons.forEach((btn, idx) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      btn.addEventListener("keydown", (ev) => {
+        let next = -1;
+        if (ev.key === "ArrowRight") next = (idx + 1) % tabButtons.length;
+        else if (ev.key === "ArrowLeft") next = (idx - 1 + tabButtons.length) % tabButtons.length;
+        else if (ev.key === "Home") next = 0;
+        else if (ev.key === "End") next = tabButtons.length - 1;
+        if (next >= 0) {
+          ev.preventDefault();
+          tabButtons[next].focus();
+          switchTab(tabButtons[next].dataset.tab);
+        }
       });
     });
 
-    document.querySelectorAll("[data-preset]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const val = PRESETS[btn.dataset.preset];
-        document.getElementById("rec-skills-input").value = val;
-        document.getElementById("gap-skills-input").value = val;
-        runRecommend();
-      });
-    });
-
-    async function loadInit() {
-      try {
-        const health = await apiGet("/api/health");
-        document.getElementById("health-text").textContent =
-          `Neo4j online: ${health.occ} occupations (${health.ictOcc} ICT, ${health.ictSkill} ICT skills)`;
-        const meta = await apiGet("/api/metadata");
-        document.getElementById("occ-options").innerHTML = meta.occupations
-          .map((o) => `<option value="${escapeHtml(o.label)}"></option>`)
-          .join("");
-        document.getElementById("skill-options").innerHTML = meta.skills
-          .map((s) => `<option value="${escapeHtml(s.label)}"></option>`)
-          .join("");
-      } catch (err) {
-        document.getElementById("health-text").textContent = `Connection error: ${err.message}`;
+    function syncSkillChips(inputId, chipsId, onRemoveCallback) {
+      const inputEl = document.getElementById(inputId);
+      const chipsEl = document.getElementById(chipsId);
+      const skills = parseSkills(inputEl.value);
+      clearNode(chipsEl);
+      if (skills.length === 0) {
+        chipsEl.appendChild(el("span", { className: "muted-note" }, "No skills selected yet. Search above or pick a student preset."));
+        return;
       }
+      for (const skill of skills) {
+        const removeBtn = el("button", {
+          type: "button",
+          className: "chip-remove",
+          "aria-label": `Remove ${skill}`,
+          textContent: "x",
+          onClick: () => {
+            const remaining = parseSkills(inputEl.value).filter((s) => s !== skill);
+            inputEl.value = remaining.join(", ");
+            syncSkillChips(inputId, chipsId, onRemoveCallback);
+            if (onRemoveCallback) onRemoveCallback();
+          }
+        });
+        chipsEl.appendChild(el("span", { className: "skill-chip" }, skill, removeBtn));
+      }
+    }
+
+    function addSkillToInput(inputId, chipsId, skill, onChange) {
+      const trimmed = String(skill || "").trim();
+      if (!trimmed) return false;
+      const inputEl = document.getElementById(inputId);
+      const current = parseSkills(inputEl.value);
+      if (!current.includes(trimmed)) {
+        current.push(trimmed);
+        inputEl.value = current.join(", ");
+      }
+      syncSkillChips(inputId, chipsId, onChange);
+      if (onChange) onChange();
+      return true;
+    }
+
+    function wireSkillPicker(inputId, pickerId, addBtnId, clearBtnId, chipsId, onRun) {
+      const inputEl = document.getElementById(inputId);
+      const pickerEl = document.getElementById(pickerId);
+      const addBtn = document.getElementById(addBtnId);
+      const clearBtn = document.getElementById(clearBtnId);
+
+      const handleAdd = () => {
+        if (addSkillToInput(inputId, chipsId, pickerEl.value, onRun)) {
+          pickerEl.value = "";
+          pickerEl.focus();
+        }
+      };
+
+      addBtn.addEventListener("click", handleAdd);
+      pickerEl.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter") {
+          ev.preventDefault();
+          handleAdd();
+        }
+      });
+      clearBtn.addEventListener("click", () => {
+        inputEl.value = "";
+        syncSkillChips(inputId, chipsId, onRun);
+      });
+      inputEl.addEventListener("input", () => syncSkillChips(inputId, chipsId, onRun));
+      syncSkillChips(inputId, chipsId, onRun);
+    }
+
+    function makeMetricBox(label, value) {
+      return el("div", { className: "metric-box" },
+        el("div", { className: "metric-label" }, label),
+        el("div", { className: "metric-value" }, value)
+      );
+    }
+
+    function makeRequirementBadge(req) {
+      const isEss = req === "essential";
+      return el("span", {
+        className: `badge ${isEss ? "badge-essential" : "badge-optional"}`
+      }, req);
+    }
+
+    function renderExploreView() {
+      const out = document.getElementById("explore-output");
+      clearNode(out);
+      const data = state.exploreData;
+      if (!data) return;
+
+      const s = data.summary;
+      const kpis = el("div", { className: "metrics-grid" },
+        makeMetricBox("ISCO Code", s.iscoCode || "-"),
+        makeMetricBox("Total Skills", s.totalSkills),
+        makeMetricBox("Essential / Optional", `${s.essentialCount} / ${s.optionalCount}`),
+        makeMetricBox("Louvain Community", `#${s.communityId}`),
+        makeMetricBox("GDS Closeness", s.closeness),
+        makeMetricBox("GDS Betweenness", s.betweenness)
+      );
+
+      const profileCard = el("div", { className: "card" },
+        el("div", { className: "card-header" },
+          el("h2", { className: "section-title" }, s.occupation),
+          el("span", { className: "badge badge-essential" }, `Total weight ${Number(s.totalWeight || 0).toFixed(1)}`)
+        ),
+        el("p", { className: "muted-note" }, s.description || "No ESCO description provided."),
+        el("div", { style: "margin-top: 14px;" },
+          el("div", { className: "metric-label" }, "ISCO Taxonomy Chain (BROADER_THAN)"),
+          el("div", { className: "chain" },
+            (data.hierarchy || []).length > 0
+              ? data.hierarchy.flatMap((n, idx) => {
+                  const node = el("span", { className: "chain-node" }, n);
+                  return idx < data.hierarchy.length - 1
+                    ? [node, el("span", { className: "chain-arrow", "aria-hidden": "true" }, "->")]
+                    : [node];
+                })
+              : [el("span", { className: "muted-note" }, "No parent hierarchy found.")]
+          )
+        )
+      );
+
+      const similarCard = el("div", { className: "card" },
+        el("div", { className: "card-header" },
+          el("h2", { className: "section-title" }, "Top Similar Occupations (Jaccard)")
+        ),
+        el("div", { className: "table-wrap" },
+          el("table", null,
+            el("thead", null,
+              el("tr", null,
+                el("th", null, "Occupation"),
+                el("th", null, "ISCO"),
+                el("th", null, "Shared"),
+                el("th", null, "Jaccard"),
+                el("th", null, "Actions")
+              )
+            ),
+            el("tbody", null,
+              (data.similar || []).map((r) =>
+                el("tr", null,
+                  el("td", null, r.occupation),
+                  el("td", null, r.iscoCode),
+                  el("td", null, String(r.sharedCount)),
+                  el("td", null, String(r.jaccard)),
+                  el("td", null,
+                    el("div", { className: "action-group" },
+                      el("button", {
+                        type: "button",
+                        className: "btn-secondary btn-xs",
+                        onClick: () => {
+                          document.getElementById("explore-input").value = r.occupation;
+                          runExplore();
+                        }
+                      }, "Inspect"),
+                      el("button", {
+                        type: "button",
+                        className: "btn-ghost btn-xs",
+                        onClick: () => {
+                          document.getElementById("path-from-input").value = s.occupation;
+                          document.getElementById("path-to-input").value = r.occupation;
+                          switchTab("path");
+                          runPath();
+                        }
+                      }, "Trace Path")
+                    )
+                  )
+                )
+              )
+            )
+          )
+        )
+      );
+
+      const filteredSkills = (data.skills || []).filter((r) => {
+        if (state.exploreFilter !== "all" && r.requirement !== state.exploreFilter) return false;
+        if (state.exploreSearch && !r.skill.toLowerCase().includes(state.exploreSearch.toLowerCase())) return false;
+        return true;
+      });
+      const visibleSkills = state.exploreShowAll ? filteredSkills : filteredSkills.slice(0, 25);
+
+      const skillsCard = el("div", { className: "card" },
+        el("div", { className: "card-header" },
+          el("h2", { className: "section-title" }, `Required Competencies (${visibleSkills.length} of ${filteredSkills.length} shown)`),
+          filteredSkills.length > 25
+            ? el("button", {
+                type: "button",
+                className: "btn-secondary btn-xs",
+                onClick: () => {
+                  state.exploreShowAll = !state.exploreShowAll;
+                  renderExploreView();
+                }
+              }, state.exploreShowAll ? "Show top 25" : `Show all (${filteredSkills.length})`)
+            : null
+        ),
+        el("div", { className: "toolbar" },
+          el("div", { className: "filter-group", role: "group", "aria-label": "Filter competencies by requirement" },
+            [
+              ["all", `All (${data.skills.length})`],
+              ["essential", `Essential (${s.essentialCount})`],
+              ["optional", `Optional (${s.optionalCount})`]
+            ].map(([val, label]) =>
+              el("button", {
+                type: "button",
+                className: "filter-btn",
+                "aria-pressed": state.exploreFilter === val ? "true" : "false",
+                onClick: () => {
+                  state.exploreFilter = val;
+                  renderExploreView();
+                }
+              }, label)
+            )
+          ),
+          el("div", { className: "field-compact" },
+            el("input", {
+              type: "search",
+              value: state.exploreSearch,
+              placeholder: "Filter skills...",
+              "aria-label": "Filter required skills by name",
+              onInput: (ev) => {
+                state.exploreSearch = ev.target.value;
+                renderExploreView();
+              }
+            })
+          )
+        ),
+        el("div", { className: "table-wrap" },
+          el("table", null,
+            el("thead", null,
+              el("tr", null,
+                el("th", null, "Skill"),
+                el("th", null, "Type"),
+                el("th", null, "Reuse Level"),
+                el("th", null, "Requirement"),
+                el("th", null, "Weight")
+              )
+            ),
+            el("tbody", null,
+              visibleSkills.length > 0
+                ? visibleSkills.map((r) =>
+                    el("tr", null,
+                      el("td", null, r.skill),
+                      el("td", null, r.skillType),
+                      el("td", null, r.reuseLevel || "-"),
+                      el("td", null, makeRequirementBadge(r.requirement)),
+                      el("td", null, Number(r.weight).toFixed(1))
+                    )
+                  )
+                : [el("tr", null, el("td", { colSpan: 5, className: "muted-note" }, "No matching skills for the active filter."))]
+            )
+          )
+        )
+      );
+
+      out.appendChild(kpis);
+      out.appendChild(el("div", { className: "split-grid" }, profileCard, similarCard));
+      out.appendChild(skillsCard);
     }
 
     async function runExplore() {
       const occ = document.getElementById("explore-input").value.trim();
-      const out = document.getElementById("explore-output");
+      if (!occ) {
+        showAlert("explore-alert", "Enter a target ICT occupation label first.");
+        return;
+      }
+      showAlert("explore-alert", "");
+      setBusy("explore-btn", true, "Loading...", "Inspect profile");
       try {
         const data = await apiGet(`/api/explore?occupation=${encodeURIComponent(occ)}`);
-        const s = data.summary;
-        out.innerHTML = `
-          <div class="metrics-grid">
-            <div class="metric-box"><div class="metric-label">ISCO Code</div><div class="metric-value">${escapeHtml(s.iscoCode)}</div></div>
-            <div class="metric-box"><div class="metric-label">Total Skills</div><div class="metric-value">${s.totalSkills}</div></div>
-            <div class="metric-box"><div class="metric-label">Essential / Optional</div><div class="metric-value">${s.essentialCount} / ${s.optionalCount}</div></div>
-            <div class="metric-box"><div class="metric-label">Louvain Community</div><div class="metric-value">#${s.communityId}</div></div>
-            <div class="metric-box"><div class="metric-label">GDS Closeness</div><div class="metric-value">${s.closeness}</div></div>
-          </div>
-          <div class="card">
-            <div class="metric-label">ISCO Taxonomy Chain</div>
-            <div class="chain">${data.hierarchy.map((n) => `<span class="chain-node">${escapeHtml(n)}</span>`).join("<span>&rarr;</span>")}</div>
-          </div>
-          <div class="card">
-            <div class="metric-label">Top Similar Occupations (Jaccard)</div>
-            <table>
-              <thead><tr><th>Occupation</th><th>ISCO</th><th>Shared Skills</th><th>Jaccard</th></tr></thead>
-              <tbody>
-                ${data.similar.map((r) => `<tr><td>${escapeHtml(r.occupation)}</td><td>${escapeHtml(r.iscoCode)}</td><td>${r.sharedCount}</td><td>${r.jaccard}</td></tr>`).join("")}
-              </tbody>
-            </table>
-          </div>
-          <div class="card">
-            <div class="metric-label">Required Competencies (Showing first 25 of ${data.skills.length})</div>
-            <table>
-              <thead><tr><th>Skill</th><th>Type</th><th>Requirement</th><th>Weight</th></tr></thead>
-              <tbody>
-                ${data.skills.slice(0, 25).map((r) => `
-                  <tr>
-                    <td>${escapeHtml(r.skill)}</td>
-                    <td>${escapeHtml(r.skillType)}</td>
-                    <td><span class="badge ${r.requirement === 'essential' ? 'badge-essential' : 'badge-optional'}">${escapeHtml(r.requirement)}</span></td>
-                    <td>${r.weight.toFixed(1)}</td>
-                  </tr>`).join("")}
-              </tbody>
-            </table>
-          </div>
-        `;
+        state.exploreData = data;
+        state.exploreFilter = "all";
+        state.exploreSearch = "";
+        state.exploreShowAll = false;
+        renderExploreView();
       } catch (err) {
-        out.innerHTML = `<div class="card empty-note">${escapeHtml(err.message)}</div>`;
+        showAlert("explore-alert", err.message);
+      } finally {
+        setBusy("explore-btn", false, "Loading...", "Inspect profile");
       }
+    }
+
+    function makeInlineBarCell(pct) {
+      const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+      return el("div", { className: "inline-bar-cell" },
+        el("div", { className: "inline-bar-track", "aria-hidden": "true" },
+          el("div", { className: "inline-bar-fill", style: `width: ${clamped}%` })
+        ),
+        el("span", null, `${clamped}%`)
+      );
     }
 
     async function runRecommend() {
       const skills = parseSkills(document.getElementById("rec-skills-input").value);
       const out = document.getElementById("rec-output");
+      if (skills.length === 0) {
+        showAlert("rec-alert", "Add at least one ESCO skill label before ranking careers.");
+        return;
+      }
+      showAlert("rec-alert", "");
+      setBusy("rec-btn", true, "Ranking...", "Rank careers");
       try {
         const data = await apiPost("/api/recommend", { skills });
-        out.innerHTML = `
-          <div class="card">
-            <div class="metric-label">Top ICT Career Matches (${data.inputCount} input skills)</div>
-            <table>
-              <thead><tr><th>Occupation</th><th>ISCO</th><th>Matched</th><th>Essential</th><th>Score</th><th>Weighted Cov.</th><th>Skill Cov.</th></tr></thead>
-              <tbody>
-                ${data.recommendations.map((r) => `
-                  <tr>
-                    <td>${escapeHtml(r.occupation)}</td>
-                    <td>${escapeHtml(r.iscoCode)}</td>
-                    <td>${r.matchedCount}</td>
-                    <td>${r.essentialMatched}</td>
-                    <td>${r.weightedScore.toFixed(1)}</td>
-                    <td>${r.weightedCoveragePct}%</td>
-                    <td>${r.skillCoveragePct}%</td>
-                  </tr>`).join("")}
-              </tbody>
-            </table>
-          </div>
-        `;
+        clearNode(out);
+        const rows = data.recommendations || [];
+        out.appendChild(
+          el("div", { className: "card" },
+            el("div", { className: "card-header" },
+              el("h2", { className: "section-title" }, `Top ICT Career Matches (${data.inputCount} input skills)`),
+              el("span", { className: "muted-note" }, "Ranked by weightedScore, then weightedCoveragePct")
+            ),
+            rows.length === 0
+              ? el("p", { className: "muted-note" }, "No ICT occupations matched those exact ESCO skill labels. Use the catalog picker above to select valid ESCO labels.")
+              : el("div", { className: "table-wrap" },
+                  el("table", null,
+                    el("thead", null,
+                      el("tr", null,
+                        el("th", null, "Occupation"),
+                        el("th", null, "ISCO"),
+                        el("th", null, "Matched"),
+                        el("th", null, "Essential"),
+                        el("th", null, "Score"),
+                        el("th", null, "Weighted Cov."),
+                        el("th", null, "Skill Cov."),
+                        el("th", null, "Actions")
+                      )
+                    ),
+                    el("tbody", null,
+                      rows.map((r) =>
+                        el("tr", null,
+                          el("td", null, r.occupation),
+                          el("td", null, r.iscoCode),
+                          el("td", null, String(r.matchedCount)),
+                          el("td", null, String(r.essentialMatched)),
+                          el("td", null, Number(r.weightedScore).toFixed(1)),
+                          el("td", null, makeInlineBarCell(r.weightedCoveragePct)),
+                          el("td", null, `${r.skillCoveragePct}%`),
+                          el("td", null,
+                            el("div", { className: "action-group" },
+                              el("button", {
+                                type: "button",
+                                className: "btn-secondary btn-xs",
+                                dataset: { action: "explore", occupation: r.occupation },
+                                onClick: () => {
+                                  document.getElementById("explore-input").value = r.occupation;
+                                  switchTab("explore");
+                                  runExplore();
+                                }
+                              }, "Inspect"),
+                              el("button", {
+                                type: "button",
+                                className: "btn-ghost btn-xs",
+                                dataset: { action: "gap", occupation: r.occupation },
+                                onClick: () => {
+                                  document.getElementById("gap-occ-input").value = r.occupation;
+                                  document.getElementById("gap-skills-input").value = document.getElementById("rec-skills-input").value;
+                                  syncSkillChips("gap-skills-input", "gap-chips", runGap);
+                                  switchTab("gap");
+                                  runGap();
+                                }
+                              }, "Check Gap")
+                            )
+                          )
+                        )
+                      )
+                    )
+                  )
+                )
+          )
+        );
       } catch (err) {
-        out.innerHTML = `<div class="card empty-note">${escapeHtml(err.message)}</div>`;
+        showAlert("rec-alert", err.message);
+      } finally {
+        setBusy("rec-btn", false, "Ranking...", "Rank careers");
       }
+    }
+
+    function renderGapView() {
+      const out = document.getElementById("gap-output");
+      clearNode(out);
+      const data = state.gapData;
+      if (!data) return;
+
+      const s = data.summary;
+      const kpis = el("div", { className: "metrics-grid" },
+        makeMetricBox("Target Occupation", s.targetOccupation),
+        makeMetricBox("Owned / Required", `${s.ownedCount} / ${s.totalRequired}`),
+        makeMetricBox("Missing Essential", s.missingEssential),
+        makeMetricBox("Missing Optional", s.missingOptional),
+        makeMetricBox("Skill Coverage", `${s.skillCoveragePct}%`),
+        makeMetricBox("Weighted Coverage", `${s.weightedCoveragePct}%`)
+      );
+
+      const covCard = el("div", { className: "card" },
+        el("div", { className: "card-header" },
+          el("h2", { className: "section-title" }, "Coverage Comparison (Essential Weight 1.0 vs Optional 0.5)")
+        ),
+        el("div", { className: "bar-stack" },
+          el("div", { className: "bar-row" },
+            el("div", { className: "bar-meta" },
+              el("span", null, "Weighted Coverage"),
+              el("span", null, `${s.weightedCoveragePct}%`)
+            ),
+            el("div", { className: "bar-track" },
+              el("div", { className: "bar-fill", style: `width: ${Math.min(100, Number(s.weightedCoveragePct) || 0)}%` })
+            )
+          ),
+          el("div", { className: "bar-row" },
+            el("div", { className: "bar-meta" },
+              el("span", null, "Unweighted Skill Coverage"),
+              el("span", null, `${s.skillCoveragePct}%`)
+            ),
+            el("div", { className: "bar-track" },
+              el("div", { className: "bar-fill bar-fill-secondary", style: `width: ${Math.min(100, Number(s.skillCoveragePct) || 0)}%` })
+            )
+          )
+        ),
+        el("p", { className: "muted-note", style: "margin-top: 10px;" },
+          "Coverage measures concept overlap with the ESCO v1.2.1 occupation definition, not practical proficiency or years of experience."
+        )
+      );
+
+      const allItems = data.items || [];
+      const filteredItems = allItems.filter((r) => {
+        if (state.gapFilter === "missing-ess" && !(r.status === "MISSING" && r.requirement === "essential")) return false;
+        if (state.gapFilter === "missing-opt" && !(r.status === "MISSING" && r.requirement === "optional")) return false;
+        if (state.gapFilter === "owned" && r.status !== "OWNED") return false;
+        if (state.gapSearch && !r.skill.toLowerCase().includes(state.gapSearch.toLowerCase())) return false;
+        return true;
+      });
+      const visibleItems = state.gapShowAll ? filteredItems : filteredItems.slice(0, 30);
+
+      const gapTableCard = el("div", { className: "card" },
+        el("div", { className: "card-header" },
+          el("h2", { className: "section-title" }, `Prioritized Skill Gap List (${visibleItems.length} of ${filteredItems.length} shown)`),
+          filteredItems.length > 30
+            ? el("button", {
+                type: "button",
+                className: "btn-secondary btn-xs",
+                onClick: () => {
+                  state.gapShowAll = !state.gapShowAll;
+                  renderGapView();
+                }
+              }, state.gapShowAll ? "Show top 30" : `Show all (${filteredItems.length})`)
+            : null
+        ),
+        el("div", { className: "toolbar" },
+          el("div", { className: "filter-group", role: "group", "aria-label": "Filter skill gap items" },
+            [
+              ["all", `All (${allItems.length})`],
+              ["missing-ess", `Missing Essential (${s.missingEssential})`],
+              ["missing-opt", `Missing Optional (${s.missingOptional})`],
+              ["owned", `Owned (${s.ownedCount})`]
+            ].map(([val, label]) =>
+              el("button", {
+                type: "button",
+                className: "filter-btn",
+                "aria-pressed": state.gapFilter === val ? "true" : "false",
+                onClick: () => {
+                  state.gapFilter = val;
+                  renderGapView();
+                }
+              }, label)
+            )
+          ),
+          el("div", { className: "field-compact" },
+            el("input", {
+              type: "search",
+              value: state.gapSearch,
+              placeholder: "Filter gap items...",
+              "aria-label": "Filter gap items by skill name",
+              onInput: (ev) => {
+                state.gapSearch = ev.target.value;
+                renderGapView();
+              }
+            })
+          )
+        ),
+        el("div", { className: "table-wrap" },
+          el("table", null,
+            el("thead", null,
+              el("tr", null,
+                el("th", null, "Skill"),
+                el("th", null, "Requirement"),
+                el("th", null, "Status"),
+                el("th", null, "Related Skills (RELATED_SKILL)"),
+                el("th", null, "Simulate")
+              )
+            ),
+            el("tbody", null,
+              visibleItems.length > 0
+                ? visibleItems.map((r) => {
+                    const relNodes = (r.relatedSkills || []).length > 0
+                      ? r.relatedSkills.map((rel) =>
+                          el("button", {
+                            type: "button",
+                            className: "chip-action",
+                            title: `Add "${rel}" to current skills`,
+                            onClick: () => addSkillToInput("gap-skills-input", "gap-chips", rel, runGap)
+                          }, `+ ${rel}`)
+                        )
+                      : [el("span", { className: "muted-note" }, "-")];
+
+                    return el("tr", null,
+                      el("td", null, r.skill),
+                      el("td", null, makeRequirementBadge(r.requirement)),
+                      el("td", null,
+                        el("span", {
+                          className: `badge ${r.status === "OWNED" ? "badge-essential" : "badge-missing"}`
+                        }, r.status)
+                      ),
+                      el("td", null, relNodes),
+                      el("td", null,
+                        r.status === "MISSING"
+                          ? el("button", {
+                              type: "button",
+                              className: "btn-ghost btn-xs",
+                              onClick: () => addSkillToInput("gap-skills-input", "gap-chips", r.skill, runGap)
+                            }, "+ Add")
+                          : el("span", { className: "muted-note" }, "Included")
+                      )
+                    );
+                  })
+                : [el("tr", null, el("td", { colSpan: 5, className: "muted-note" }, "No items match the current filter."))]
+            )
+          )
+        )
+      );
+
+      out.appendChild(kpis);
+      out.appendChild(covCard);
+      out.appendChild(gapTableCard);
     }
 
     async function runGap() {
       const occupation = document.getElementById("gap-occ-input").value.trim();
       const skills = parseSkills(document.getElementById("gap-skills-input").value);
-      const out = document.getElementById("gap-output");
+      if (!occupation) {
+        showAlert("gap-alert", "Enter a target ICT occupation first.");
+        return;
+      }
+      showAlert("gap-alert", "");
+      setBusy("gap-btn", true, "Analyzing...", "Analyze gap");
       try {
         const data = await apiPost("/api/gap", { occupation, skills });
-        const s = data.summary;
-        out.innerHTML = `
-          <div class="metrics-grid">
-            <div class="metric-box"><div class="metric-label">Target Occupation</div><div class="metric-value" style="font-size:1rem">${escapeHtml(s.targetOccupation)}</div></div>
-            <div class="metric-box"><div class="metric-label">Owned / Required</div><div class="metric-value">${s.ownedCount} / ${s.totalRequired}</div></div>
-            <div class="metric-box"><div class="metric-label">Missing Essential</div><div class="metric-value">${s.missingEssential}</div></div>
-            <div class="metric-box"><div class="metric-label">Skill Coverage</div><div class="metric-value">${s.skillCoveragePct}%</div></div>
-            <div class="metric-box"><div class="metric-label">Weighted Coverage</div><div class="metric-value">${s.weightedCoveragePct}%</div></div>
-          </div>
-          <div class="card">
-            <div class="metric-label">Prioritized Skill Gap List (Showing first 30 items)</div>
-            <table>
-              <thead><tr><th>Skill</th><th>Requirement</th><th>Status</th><th>Related Skills</th></tr></thead>
-              <tbody>
-                ${data.items.slice(0, 30).map((r) => `
-                  <tr>
-                    <td>${escapeHtml(r.skill)}</td>
-                    <td><span class="badge ${r.requirement === 'essential' ? 'badge-essential' : 'badge-optional'}">${escapeHtml(r.requirement)}</span></td>
-                    <td><span class="badge ${r.status === 'OWNED' ? 'badge-essential' : 'badge-missing'}">${escapeHtml(r.status)}</span></td>
-                    <td>${r.relatedSkills.map(escapeHtml).join(", ") || "-"}</td>
-                  </tr>`).join("")}
-              </tbody>
-            </table>
-          </div>
-        `;
+        state.gapData = data;
+        state.gapFilter = "all";
+        state.gapSearch = "";
+        state.gapShowAll = false;
+        renderGapView();
       } catch (err) {
-        out.innerHTML = `<div class="card empty-note">${escapeHtml(err.message)}</div>`;
+        showAlert("gap-alert", err.message);
+      } finally {
+        setBusy("gap-btn", false, "Analyzing...", "Analyze gap");
       }
     }
 
+    function wrapLabel(text, maxChars = 22) {
+      const words = String(text || "").split(/\s+/);
+      const lines = [];
+      let cur = "";
+      for (const w of words) {
+        const candidate = cur ? `${cur} ${w}` : w;
+        if (candidate.length <= maxChars) {
+          cur = candidate;
+        } else {
+          if (cur) lines.push(cur);
+          cur = w.length > maxChars ? w.slice(0, maxChars - 2) + ".." : w;
+        }
+      }
+      if (cur) lines.push(cur);
+      if (lines.length > 2) {
+        return [lines[0], lines[1].slice(0, Math.max(4, maxChars - 2)) + ".."];
+      }
+      return lines;
+    }
+
     function renderPathSvg(nodes) {
-      const boxW = 180;
+      const boxW = 190;
+      const boxH = 68;
       const halfW = boxW / 2;
       const pitch = 240;
-      const width = Math.max(520, nodes.length * pitch);
-      const height = 110;
+      const width = Math.max(540, nodes.length * pitch);
+      const height = 120;
       const offsetX = Math.max(0, (width - nodes.length * pitch) / 2);
-      const items = nodes.map((n, idx) => {
+
+      const defs = svgEl("defs", null,
+        svgEl("marker", {
+          id: "path-arrow",
+          viewBox: "0 0 10 10",
+          refX: "8",
+          refY: "5",
+          markerWidth: "6",
+          markerHeight: "6",
+          orient: "auto-start-reverse"
+        },
+          svgEl("path", { d: "M 0 1 L 10 5 L 0 9 z", fill: "#64748B" })
+        )
+      );
+
+      const children = [defs];
+      nodes.forEach((n, idx) => {
         const x = Math.round(offsetX + idx * pitch + pitch / 2);
-        const fill = n.kind === "Skill" || n.kind === "ICTSkill" ? "#ecfdf5" : "#eff6ff";
-        const stroke = n.kind === "Skill" || n.kind === "ICTSkill" ? "#059669" : "#2563eb";
-        const shortLabel = n.label.length > 26 ? n.label.slice(0, 24) + ".." : n.label;
+        const isSkill = n.kind === "Skill" || n.kind === "ICTSkill";
+        const fill = isSkill ? "#ECFDF5" : "#F0FDFA";
+        const stroke = isSkill ? "#047857" : "#0F766E";
         const nextX = Math.round(offsetX + (idx + 1) * pitch + pitch / 2);
-        const line = idx < nodes.length - 1
-          ? `<line x1="${x + halfW}" y1="52" x2="${nextX - halfW}" y2="52" stroke="#71717a" stroke-width="1.75" />`
-          : "";
-        return `
-          ${line}
-          <rect x="${x - halfW}" y="26" width="${boxW}" height="52" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="1.5" />
-          <text x="${x}" y="48" text-anchor="middle" font-size="11" font-weight="600" fill="#111827">${escapeHtml(shortLabel)}</text>
-          <text x="${x}" y="66" text-anchor="middle" font-size="10" fill="#52525b">${escapeHtml(n.kind)}</text>
-        `;
-      }).join("");
-      return `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${items}</svg>`;
+
+        if (idx < nodes.length - 1) {
+          children.push(
+            svgEl("line", {
+              x1: x + halfW,
+              y1: 56,
+              x2: nextX - halfW - 3,
+              y2: 56,
+              stroke: "#64748B",
+              "stroke-width": "1.75",
+              "marker-end": "url(#path-arrow)"
+            })
+          );
+        }
+
+        children.push(
+          svgEl("rect", {
+            x: x - halfW,
+            y: 22,
+            width: boxW,
+            height: boxH,
+            rx: 8,
+            fill,
+            stroke,
+            "stroke-width": "1.5"
+          })
+        );
+
+        const lines = wrapLabel(n.label, 22);
+        const startY = lines.length === 1 ? 50 : 42;
+        lines.forEach((lineText, li) => {
+          children.push(
+            svgEl("text", {
+              x,
+              y: startY + li * 14,
+              "text-anchor": "middle",
+              "font-size": "11.5",
+              "font-weight": "600",
+              fill: "#0F172A"
+            }, lineText)
+          );
+        });
+
+        children.push(
+          svgEl("text", {
+            x,
+            y: 77,
+            "text-anchor": "middle",
+            "font-size": "10",
+            "font-weight": "600",
+            fill: stroke
+          }, n.kind)
+        );
+      });
+
+      return svgEl("svg", {
+        width,
+        height,
+        viewBox: `0 0 ${width} ${height}`,
+        role: "img",
+        "aria-label": "Bipartite conceptual career path diagram"
+      }, ...children);
     }
 
     async function runPath() {
       const from = document.getElementById("path-from-input").value.trim();
       const to = document.getElementById("path-to-input").value.trim();
       const out = document.getElementById("path-output");
+      if (!from || !to) {
+        showAlert("path-alert", "Enter both origin and destination occupations.");
+        return;
+      }
+      if (from.toLowerCase() === to.toLowerCase()) {
+        showAlert("path-alert", "Origin and destination occupations must differ.");
+        return;
+      }
+      showAlert("path-alert", "");
+      setBusy("path-btn", true, "Tracing...", "Trace path");
       try {
         const data = await apiGet(`/api/path?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`);
+        clearNode(out);
         const bp = data.bipartiteShortestPath;
         const gds = data.gdsWeightedPath;
         const shared = data.sharedSummary;
-        out.innerHTML = `
-          <div class="metrics-grid">
-            <div class="metric-box"><div class="metric-label">Bipartite Shortest Hops</div><div class="metric-value">${bp.hops}</div></div>
-            <div class="metric-box"><div class="metric-label">Direct Shared Skills</div><div class="metric-value">${shared ? shared.sharedSkills : 0}</div></div>
-            <div class="metric-box"><div class="metric-label">Shared Essential</div><div class="metric-value">${shared ? shared.bothEssential : 0}</div></div>
-            <div class="metric-box"><div class="metric-label">GDS Transition Cost</div><div class="metric-value">${gds ? gds.inverseSharedDistance : "-"}</div></div>
-          </div>
-          <div class="card">
-            <div class="metric-label">Bipartite Conceptual Path</div>
-            <div class="svg-wrap">${renderPathSvg(bp.nodes)}</div>
-          </div>
-          ${gds ? `
-          <div class="card">
-            <div class="metric-label">GDS Monopartite Occupation Transition Path</div>
-            <div class="chain">${gds.occupations.map((n) => `<span class="chain-node">${escapeHtml(n)}</span>`).join("<span>&rarr;</span>")}</div>
-          </div>` : ""}
-        `;
+
+        const kpis = el("div", { className: "metrics-grid" },
+          makeMetricBox("Bipartite Shortest Hops", bp.hops),
+          makeMetricBox("Direct Shared Skills", shared ? shared.sharedSkills : 0),
+          makeMetricBox("Shared Essential", shared ? shared.bothEssential : 0),
+          makeMetricBox("GDS Transition Cost", gds ? gds.inverseSharedDistance : "-")
+        );
+
+        const diagramCard = el("div", { className: "card" },
+          el("div", { className: "card-header" },
+            el("h2", { className: "section-title" }, "Bipartite Conceptual Path (Cypher shortestPath)"),
+            el("div", { className: "legend" },
+              el("span", { className: "legend-item" },
+                el("span", { className: "legend-swatch", style: "background: #F0FDFA; border-color: #0F766E;" }),
+                "Occupation"
+              ),
+              el("span", { className: "legend-item" },
+                el("span", { className: "legend-swatch", style: "background: #ECFDF5; border-color: #047857;" }),
+                "Skill Bridge"
+              )
+            )
+          ),
+          el("div", { className: "svg-wrap" }, renderPathSvg(bp.nodes))
+        );
+
+        const bridges = shared && Array.isArray(shared.sampleBridges) ? shared.sampleBridges : [];
+        const bridgesCard = el("div", { className: "card" },
+          el("div", { className: "card-header" },
+            el("h2", { className: "section-title" }, `Shared Bridge Skills (${bridges.length} sample shown)`)
+          ),
+          bridges.length === 0
+            ? el("p", { className: "muted-note" }, "No direct shared skills between these two occupations; transition requires intermediate skills or RELATED_SKILL links.")
+            : el("div", { className: "table-wrap" },
+                el("table", null,
+                  el("thead", null,
+                    el("tr", null,
+                      el("th", null, "Bridge Skill"),
+                      el("th", null, `Requirement (${shared.fromOccupation})`),
+                      el("th", null, `Requirement (${shared.toOccupation})`)
+                    )
+                  ),
+                  el("tbody", null,
+                    bridges.map((b) =>
+                      el("tr", null,
+                        el("td", null, b.skill),
+                        el("td", null, makeRequirementBadge(b.reqA)),
+                        el("td", null, makeRequirementBadge(b.reqB))
+                      )
+                    )
+                  )
+                )
+              )
+        );
+
+        out.appendChild(kpis);
+        out.appendChild(diagramCard);
+        if (gds) {
+          out.appendChild(
+            el("div", { className: "card" },
+              el("div", { className: "card-header" },
+                el("h2", { className: "section-title" }, "GDS Monopartite Occupation Transition Path (Dijkstra)"),
+                el("span", { className: "badge badge-essential" }, `Inverse shared distance ${gds.inverseSharedDistance}`)
+              ),
+              el("div", { className: "chain" },
+                gds.occupations.flatMap((n, idx) => {
+                  const node = el("span", { className: "chain-node" }, n);
+                  return idx < gds.occupations.length - 1
+                    ? [node, el("span", { className: "chain-arrow", "aria-hidden": "true" }, "->")]
+                    : [node];
+                })
+              )
+            )
+          );
+        }
+        out.appendChild(bridgesCard);
       } catch (err) {
-        out.innerHTML = `<div class="card empty-note">${escapeHtml(err.message)}</div>`;
+        showAlert("path-alert", err.message);
+      } finally {
+        setBusy("path-btn", false, "Tracing...", "Trace path");
       }
     }
+
+    document.querySelectorAll("[data-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const val = PRESETS[btn.dataset.preset];
+        document.getElementById("rec-skills-input").value = val;
+        document.getElementById("gap-skills-input").value = val;
+        syncSkillChips("rec-skills-input", "rec-chips", runRecommend);
+        syncSkillChips("gap-skills-input", "gap-chips", runGap);
+        if (btn.dataset.presetTarget === "gap") {
+          runGap();
+        } else {
+          runRecommend();
+        }
+      });
+    });
+
+    document.getElementById("path-swap-btn").addEventListener("click", () => {
+      const fromEl = document.getElementById("path-from-input");
+      const toEl = document.getElementById("path-to-input");
+      const tmp = fromEl.value;
+      fromEl.value = toEl.value;
+      toEl.value = tmp;
+      runPath();
+    });
 
     document.getElementById("explore-btn").addEventListener("click", runExplore);
     document.getElementById("rec-btn").addEventListener("click", runRecommend);
     document.getElementById("gap-btn").addEventListener("click", runGap);
     document.getElementById("path-btn").addEventListener("click", runPath);
+
+    wireSkillPicker("rec-skills-input", "rec-picker-input", "rec-add-btn", "rec-clear-btn", "rec-chips", runRecommend);
+    wireSkillPicker("gap-skills-input", "gap-picker-input", "gap-add-btn", "gap-clear-btn", "gap-chips", runGap);
+
+    async function loadInit() {
+      const pill = document.getElementById("health-pill");
+      const healthText = document.getElementById("health-text");
+      try {
+        const health = await apiGet("/api/health");
+        pill.classList.remove("is-error");
+        pill.classList.add("is-online");
+        healthText.textContent = `Neo4j online: ${health.occ} occupations (${health.ictOcc} ICT, ${health.ictSkill} ICT skills)`;
+        const meta = await apiGet("/api/metadata");
+        const occList = document.getElementById("occ-options");
+        const skillList = document.getElementById("skill-options");
+        clearNode(occList);
+        clearNode(skillList);
+        meta.occupations.forEach((o) => occList.appendChild(el("option", { value: o.label })));
+        meta.skills.forEach((s) => skillList.appendChild(el("option", { value: s.label })));
+      } catch (err) {
+        pill.classList.remove("is-online");
+        pill.classList.add("is-error");
+        healthText.textContent = `Neo4j offline: ${err.message}`;
+      }
+    }
 
     loadInit().then(() => {
       runExplore();
